@@ -1,10 +1,61 @@
-<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>期末刷题 · 我的题库</title>
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>题目周我们完了</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(155deg,#e5efff,transparent 55%),#f4f7fc;color:#152540;font:16px/1.55 system-ui,sans-serif;min-height:100vh;--blue:#185af4;--muted:#61718c;--card:white;--line:#dce4ef;--tint:#edf4ff}
 main{max-width:640px;margin:auto;padding:32px 18px}article{background:var(--card);padding:28px;border-radius:26px;box-shadow:0 12px 45px #224e9510}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:26px}h1,h2,p{margin:0}h1{font-size:27px;letter-spacing:-1px}h2{font-size:18px;margin:26px 0 12px}small,.sub{color:var(--muted);font-size:14px}button,select{font:inherit;color:inherit;border:1.5px solid var(--line);border-radius:15px;cursor:pointer;padding:14px;background:var(--card);touch-action:manipulation}button:active{transform:scale(.985)}button:disabled{opacity:.4;cursor:default}button{font-weight:600}button small{display:block;font-weight:400;margin-top:4px}.plain{background:transparent;border:none;padding:5px;color:var(--muted)}.on{background:var(--tint);border-color:var(--blue);color:var(--blue)}.cta{background:#1459f5;color:white;border:0;min-height:54px}.wide,select{width:100%}.grow{flex:1}.line{height:7px;border-radius:8px;background:var(--line);overflow:hidden;margin:14px 0}.line div{background:var(--blue);height:100%;border-radius:8px}.tag{background:var(--tint);color:var(--blue);font-size:14px;padding:4px 10px;border-radius:8px;font-weight:600}.q{font-size:20px;font-weight:650;margin:25px 0 20px}.q,.opt,.answer{white-space:pre-line;overflow-wrap:anywhere}img{max-width:100%;vertical-align:middle;height:auto}.opt{width:100%;text-align:left;display:flex;align-items:center;gap:12px;margin:11px 0;font-weight:450;font-size:17px}.letter{border-radius:50%;background:var(--tint);min-width:32px;text-align:center;line-height:32px;font-weight:650}.good{color:#08784b;background:#e6fbf0;border-color:#56cb94}.bad{color:#bc2736;background:#fff0f1;border-color:#ff959f}.opt:is(.bad,.good) .letter{background:#ffffffaa}.answer{padding:15px;border-radius:14px;margin-top:20px}.center{text-align:center;margin:20px 0}footer{position:sticky;bottom:0;padding:16px 0 max(12px,env(safe-area-inset-bottom));background:var(--card)}input{width:19px;height:19px;accent-color:var(--blue)}.mark{display:inline-block;width:28px;height:19px;background:#155aff;transform:skewY(-12deg);border-radius:4px;box-shadow:0 4px var(--card),0 8px #81acff;margin:0 14px 5px 0}.space{margin:22px 0}.big{font-size:42px;font-weight:700;color:var(--blue)}
 @media(max-width:550px){main{padding:0}article{border-radius:0;min-height:100dvh;padding:24px 18px 8px}.q{font-size:19px}}
 body.dark{background:#101726;color:#edf4ff;--card:#182236;--muted:#adbed6;--line:#344661;--tint:#263d65;--blue:#91baff;color-scheme:dark}
-.drop{padding:32px 18px;text-align:center;border:2px dashed #8caeff;border-radius:20px;background:var(--tint)}.drop svg{color:var(--blue)}.drop h2{margin:10px 0}.drop button{margin:24px 0 12px}details{border-top:1px solid var(--line);padding:16px 0;color:var(--muted);font-size:15px}summary{cursor:pointer;font-weight:600}details p{margin-top:12px;overflow-wrap:anywhere}#title{display:block;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;margin-top:8px}header b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header button{white-space:nowrap}#warn{padding:12px;background:#fff1de;color:#813e11}.q{overflow-wrap:anywhere}textarea{width:100%;min-height:155px;padding:14px;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:14px;font:inherit;margin-bottom:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .center{margin:0}.opt.on{border-color:var(--blue);color:var(--blue)}.grid button:disabled{opacity:.45}.grid button small{margin:2px}</style><input hidden id="file" type="file" accept=".docx,.txt,.csv,.xlsx"><div id="warn" hidden>当前浏览器无法保存答题进度。</div><main><article id="app"></article></main><script>
+.drop{padding:32px 18px;text-align:center;border:2px dashed #8caeff;border-radius:20px;background:var(--tint)}.drop svg{color:var(--blue)}.drop h2{margin:10px 0}.drop button{margin:24px 0 12px}details{border-top:1px solid var(--line);padding:16px 0;color:var(--muted);font-size:15px}summary{cursor:pointer;font-weight:600}details p{margin-top:12px;overflow-wrap:anywhere}#title{display:block;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;margin-top:8px}header b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header button{white-space:nowrap}#warn{padding:12px;background:#fff1de;color:#813e11}.q{overflow-wrap:anywhere}textarea{width:100%;min-height:155px;padding:14px;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:14px;font:inherit;margin-bottom:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .center{margin:0}.opt.on{border-color:var(--blue);color:var(--blue)}.grid button:disabled{opacity:.45}.grid button small{margin:2px}body:not(.dark){--card:#fffdf7;--blue:#343dfa;--line:#cecdc9;--tint:#efeeff;--muted:#656573;background:#eeece7;color:#19191b}
+body{font-size:14px;min-height:0;line-height:1.45}
+main{padding:0;max-width:560px}
+article{border-radius:0;padding:calc(10px + env(safe-area-inset-top)) 18px calc(10px + env(safe-area-inset-bottom));height:100vh;height:100dvh;overflow:auto;overscroll-behavior:contain}
+header{margin:0 0 10px;min-height:36px}h1{font-weight:900;font-size:23px;letter-spacing:-.6px}h1 span{background:linear-gradient(176deg,transparent 70%,#ffe25d 71% 92%,transparent 93%)}h2{margin:0;font-size:16px}
+small,.sub,.tag{font-size:12px}button,.cta{border-radius:12px;padding:10px;min-height:42px;font-weight:650}.cta{background:#303df6}.plain{min-height:34px;padding:4px}.moon{font-size:23px;line-height:1;color:inherit;width:36px}
+.hero{background-color:#303efa;color:white;border-radius:17px;position:relative;overflow:hidden;background-image:linear-gradient(#ffffff13 1px,transparent 1px),linear-gradient(90deg,#ffffff13 1px,transparent 1px);background-size:15px 15px;display:flex;align-items:center;min-height:112px;height:clamp(112px,21dvh,173px);padding:14px}
+.hero section{width:57%;z-index:1}.hero select{font-size:16px;font-weight:800;background:transparent;border:none;padding:0 16px 0 0;color:white;text-overflow:ellipsis;appearance:none}.hero label{display:block;position:relative}.hero label:after{content:'⌄';position:absolute;right:0;top:-3px;font-size:18px;pointer-events:none}option{background:white;color:black}
+.hero p{font-size:11px;margin-top:6px;opacity:.92}.hero strong{font-size:clamp(25px,4.6dvh,38px);line-height:1.12;letter-spacing:-1px}.hero .line{background:#ffffff48;margin:8px 0 0;width:89%}.hero .line div{background:white}
+.ghost{width:44%;height:95%;position:absolute;right:1%;bottom:2%;pointer-events:none}
+.headrow{margin:6px 0}.headrow button{color:var(--blue)}
+.types button{font-size:14px;position:relative;text-align:left;display:grid;grid-template-columns:42px auto;align-items:center;column-gap:8px;padding:8px 10px;height:clamp(61px,11dvh,96px)}
+.types svg{width:40px;grid-row:span 2}.types small{align-self:start}.types b{align-self:end}.types .on{box-shadow:inset 0 0 0 1px var(--blue)}.types .on:after{content:'✓';position:absolute;right:6px;top:6px;background:#303dfa;color:white;font-size:11px;width:16px;text-align:center;border-radius:50%}
+.switch{margin:5px 0;min-height:38px}.switch input{appearance:none;border-radius:13px;background:#bbb;width:40px;height:23px;padding:3px}.switch input:before{content:'';display:block;width:17px;height:17px;border-radius:50%;background:white}.switch input:checked{background:#3340fa}.switch input:checked:before{transform:translateX(17px)}
+.start{background:#202023;color:white}.dark .start{background:#404afa}.actions{margin:5px 0;font-size:13px}.actions button{flex:1}
+article:has(.sheet){display:flex;flex-direction:column;overflow:hidden}
+.sheet{scroll-padding-bottom:10px;overflow-y:auto;min-height:0;flex:1;overscroll-behavior:contain;padding:0 1px 6px}
+.line{height:5px;margin:9px 0}.line div{background:var(--blue)}
+.q{font-size:16px;margin:9px 0 14px;line-height:1.58}
+.opt{font-size:14px;margin:8px 0;gap:10px;padding:10px 12px;min-height:46px;border-radius:12px}.opt .grow{min-width:0}.letter{min-width:25px;line-height:23px;font-size:13px;border:1px solid currentColor;background:transparent}
+footer{position:static;flex:none;gap:10px;padding:8px 0 0}footer button{min-height:44px}footer .cta{flex:1.55}
+.answer{margin-top:14px;padding:12px 14px;font-size:14px}
+.answer[role]{position:relative;border-radius:6px;background:linear-gradient(115deg,#fff5bc,#ffe990);box-shadow:0 3px 3px #34290113;color:#231f1a;padding-right:65px;min-height:62px}
+.answer[role]:before{position:absolute;content:'';width:42px;height:13px;background:#ffdb6999;top:-6px;left:9px;transform:rotate(-9deg)}
+.answer .ghost{width:62px;height:62px;bottom:0;right:4px}.answer b{font-size:15px}.drop{position:relative}.drop .ghost{position:static;width:125px;height:95px}.drop h2{margin-top:5px}
+@media(max-height:680px){header{margin-bottom:5px}article{padding-top:calc(5px + env(safe-area-inset-top));padding-bottom:calc(5px + env(safe-area-inset-bottom))}.hero{height:104px;min-height:0}.headrow{margin:2px 0}.types button{height:56px;padding:4px 8px}.types svg{width:34px}.grid{gap:7px}.switch{margin:0}.q{margin:5px 0 8px;font-size:15px}.opt{padding:7px 9px;margin:6px 0;min-height:42px}.answer{padding:9px 12px}.actions{margin:0}h1{font-size:21px}}
+@media(min-width:650px) and (min-height:730px){main{padding:22px 0}article{height:calc(100dvh - 44px);border-radius:24px;padding:20px 26px}}
+@media(prefers-reduced-motion:no-preference){.answer.good .ghost,.finish .ghost{animation:hop .55s ease-out 2}.answer.bad .ghost{animation:sink .65s ease-out both}@keyframes hop{50%{transform:translateY(-10px) rotate(6deg)}}@keyframes sink{to{transform:rotate(-7deg) translateY(4px)}}}
+.finish{position:relative;height:120px}.finish .ghost{position:static;height:120px}
+</style><input hidden id="file" type="file" accept=".docx,.txt,.csv,.xlsx"><div id="warn" hidden>当前浏览器无法保存答题进度。</div><main><article id="app"></article></main><script>
+const title='<h1>题目周<span>我们完了</span></h1>'
+function ghost(up=false){
+return `<svg aria-hidden="true" class="ghost" viewBox="0 0 164 126" fill="#fffef9" stroke="#17161a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path fill="#ffdf4d" d="M33 10l8 10 12-3-6 11 6 10-13-2-8 9-1-13-11-5 12-5z"/>
+<path stroke="#ffdf4d" d="M12 43l10 2M16 55l7-3M62 11l-1 8"/>
+<ellipse cx="85" cy="112" rx="70" ry="5" fill="#141321" opacity=".32" stroke="none"/>
+<path d="M41 79Q59 ${up?3:25} 95 ${up?9:30}Q132 ${up?13:31} 139 79Q142 95 155 99Q145 109 131 101Q117 114 105 102L45 92Z"/>
+<g transform="translate(0 ${up?-15:0})" fill="none"><path d="${up?'M69 61q4-10 9 0M95 61q4-10 9 0M82 65q4 7 9 0':'M68 63l12-4m-5 3v4m17-6 12 3m-7-1v4M83 70q4-3 8 0'}"/><path stroke="#ffad9b" d="M62 69h6m36 0h5"/></g>
+<path d="M12 97h90v15H12q-7-7 0-15M20 81h89v16H20q-7-8 0-16M10 69l86 3q-4 6 0 13L9 82q-6-7 1-13"/>
+<path stroke-width="1.3" d="M16 78l38 1M31 91h61m-56 16h59"/><path fill="#ffdc41" d="M37 95h11v14l-5-3-6 4z"/>
+<path fill="#ffdf4d" d="M116 88l21-45q6-3 7 3l-22 45-9 7z"/>
+<path d="M29 71q6-16 19-8 11 11 2 11l-4-5q1 10-6 5l-1-5q-3 11-10 2M113 78q-3-11 10-10 13 4 8 14-7 6-11-1-6 2-7-3"/>
+<path d="M132 30q4-21 11-14t-11 14M143 36q12-17 15-8t-15 8"/>
+</svg>`}
+function icon(i){
+return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><g transform="rotate(-8 24 24)"><path d="'+[
+'M8 6h29v36H8zM21 15h10M21 24h10M21 33h10M14 15a2 2 0 1 0 0-.1M14 24a2 2 0 1 0 0-.1M14 33a2 2 0 1 0 0-.1',
+'M14 32v10M35 32v10M14 32a11 11 0 1 1 .1 0M35 32a10 10 0 1 1 .1 0M9 21l4 4 6-9M31 18l8 8m0-8-8 8',
+'M8 6h31v36H8zM23 15h10M23 24h10M23 33h10M12 14l3 3 5-6M12 23l3 3 5-6M12 32l3 3 5-6',
+'M6 8h31v33H6zM13 4v8m9-8v8m9-8v8M12 19h17M12 26h11M24 38l2-7 15-15 4 4-15 15z'][i]+'"/></g></svg>'
+}
+
 const app=document.querySelector('#app'),names=['单选题','判断题','多选题','简答题'],abc='ABCDEFGH'
 let db,course,bank,s,rev=false,courses=[],pending
 const id=()=>s.k+(rev?'w':'r'),get=()=>s.r[id()],wrong=()=>Object.keys(s.w[s.k]).map(Number)
@@ -30,9 +81,8 @@ function choose(i){
  home()
 }
 function landing(){
- app.innerHTML=`<header><h1><i class="mark"></i>我的题库 <small>2.0</small></h1><span class="tag">本地版 2.0</span></header>
- <section class="drop"><svg viewBox="0 0 64 64" width="66" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 21V13Q8 9 12 9H26L33 16H52Q56 16 56 20V24M5 24H59L54 53H10Z"/><path d="M32 46V31M25 38L32 31L39 38"/></svg>
- <h2>导入第一份题库</h2><p class="sub">从设备中选择文件，识别单选、多选、判断和简答题</p>
+ app.scrollTop=0;app.innerHTML=`<header>${title}<span class="tag">本地题库</span></header>
+ <section class="drop">${ghost()}<h2>导入第一份题库</h2><p class="sub">从设备中选择文件，识别单选、多选、判断和简答题</p>
  <button class="cta wide" onclick="openFile()">＋ 选择本地文件</button><small>DOCX · XLSX · CSV · TXT</small></section>
  <p class="center sub">文件只在本机解析，题库和进度保存在当前浏览器。</p>`+help
 }
@@ -208,7 +258,7 @@ function response(r,i,o,a,p,order){
  const right=j=>m?a.includes(abc[j]):a===j,chosen=j=>m?(p??v).includes(abc[j]):p===j
  let html=order.map((j,l)=>`<button class="opt ${done?(right(j)?'good':chosen(j)?'bad':''):chosen(j)?'on':''}" ${done?'aria-disabled="true"':'onclick="'+(m?'toggle':'pick')+'('+j+')"'}><span class="letter">${s.k===1?(j?'×':'✓'):abc[l]}</span><span class="grow">${o[j]}</span>${m&&chosen(j)?'已选':''}${done?(right(j)?'✓':chosen(j)?'✕':''):''}</button>`).join('')
  if(!done)return html+(m?`<button class="wide cta" ${v?'':'disabled'} onclick="pick(get().draft[${i}])">提交答案 · 已选 ${v.length} 项</button>`:'<div class="center sub">点击选项即可作答</div>')
- return html+`<div role="status" class="answer ${p===a?'good':'bad'}"><b>${p===a?'回答正确':'回答错误'}</b><br>正确答案　${m?a.split('').join('、'):s.k===1?o[a]:abc[order.indexOf(a)]+' · '+o[a]}</div>`
+ return html+`<div role="status" class="answer ${p===a?'good':'bad'}"><b>正确答案　${m?a.split('').join('、'):s.k===1?o[a]:abc[order.indexOf(a)]}</b><br>${p===a?'回答正确':'回答错误 · 已加入错题本'}${ghost(p===a)}</div>`
 }
 async function parseFile(file){
  if(file.size>32*1024*1024)throw Error('文件超过 32 MB，请分开导入。')
@@ -271,22 +321,26 @@ async function parseFile(file){
  return res
 }
 function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const theme=()=>'<button class="plain" aria-label="切换深浅色" onclick="s.dark=!s.dark;paint()">'+(s.dark?'☀ 浅色':'☾ 深色')+'</button>'
-function paint(){document.body.classList.toggle('dark',s.dark);save();if(app.querySelector('[aria-label]'))app.querySelector('[aria-label]').outerHTML=theme()}
+const theme=()=>'<button class="plain moon" aria-label="切换深浅色" onclick="s.dark=!s.dark;paint()">'+(s.dark?'☀':'☾')+'</button>'
+function paint(){document.body.classList.toggle('dark',s.dark);save();if(app.querySelector('.moon'))app.querySelector('.moon').outerHTML=theme()}
 function stats(r){let n=Object.keys(r.p).length,c=r.ids.filter(i=>r.p[i]===bank[s.k][i][2]).length;return {n,c,total:r.ids.length}}
 function bar(n,t){return '<div class="line"><div style="width:'+100*n/t+'%"></div></div>'}
 function home(){
  if(rev&&get()?.done)delete s.r[id()];rev=false;let r=get(),{n,total}=r?stats(r):{n:0,total:bank[s.k].length},w=wrong().length
- app.innerHTML=`<header><h1><i class="mark"></i>我的题库 <small>2.0</small></h1>${theme()}</header>
- <label class="sub" for="course">选择课程</label><select id="course" onchange="choose(+this.value)" style="margin-top:8px;font-weight:650">${courses.map((c,i)=>'<option value="'+i+'" '+(course===c?'selected':'')+'>'+esc(c.name)+'</option>').join('')}</select>
- <div class="row"><button class="plain" style="color:var(--blue)" onclick="openFile()">＋ 导入题库</button><button class="plain" onclick="removeBook()">删除本题库</button></div>
- <h2>选择题型</h2><div class="grid">${names.map((v,i)=>`<button class="grow ${i===s.k?'on':''}" ${bank[i].length?"":"disabled"} onclick="s.k=${i};home()">${v}<small>${bank[i].length} 题</small></button>`).join('')}</div>
- <div class="space"><div class="row"><b>本轮进度</b><span class="sub">${n} / ${total} 题</span></div>${bar(n,total)}<div class="row sub"><span>⤨ 随机出题 · 本轮不重复</span><span>${n?'正确率 '+Math.round(stats(r).c/n*100)+'%':''}</span></div></div>
- ${s.k?'':`<label class="row space">打乱选项顺序<input type="checkbox" ${s.mix?'checked':''} onchange="s.mix=this.checked;save()"></label>`}
- <button class="cta wide" onclick="start(false)">${r?(n===total?'查看本轮结果':'继续练习'):'开始练习'}</button>
- <div class="row space"><button class="grow" ${w?'':'disabled'} onclick="start(true)">错题重刷 · ${w}</button>${r?'<button onclick="resetRound()">重新开刷</button>':''}</div>
- <p class="center sub">题库和进度仅保存在当前浏览器</p>${help}`
+ app.innerHTML=`<header>${title}${theme()}</header>
+ <div class="hero"><section><label><select aria-label="选择课程" id="course" onchange="choose(+this.value)">${courses.map((c,i)=>'<option value="'+i+'" '+(course===c?'selected':'')+'>'+esc(c.name)+'</option>').join('')}</select></label>
+ <p>本轮进度 ${n?' · 正确率 '+Math.round(stats(r).c/n*100)+'%':''}</p><strong>${n}</strong> / ${total}${bar(n,total)}</section>${ghost(n>0&&n>=total*.6)}</div>
+ <div class="row headrow"><h2>选择题型</h2><button class="plain" onclick="openFile()">＋ 导入题库</button></div>
+ <div class="grid types">${[0,2,1,3].map(i=>`<button class="${i===s.k?'on':''}" ${bank[i].length?'':'disabled'} onclick="s.k=${i};home()">${icon(i)}<b>${names[i]}</b><small>${bank[i].length} 题</small></button>`).join('')}</div>
+ <div class="row switch">${s.k?'<small>随机出题 · 本轮不重复</small>':'<label class="row">打乱选项<input type="checkbox" '+(s.mix?'checked':'')+' onchange="s.mix=this.checked;save()"></label>'}<button class="plain" onclick="manage()">管理题库 ›</button></div>
+ <button class="cta start wide" onclick="start(false)">${r?(n===total?'查看本轮结果':'继续练习'):'开始练习'}　→</button>
+ <div class="row actions"><button class="plain" ${w?'':'disabled'} onclick="start(true)">↻ 错题重刷 · ${w}</button>${r?'<button class="plain" onclick="resetRound()">重新开刷</button>':''}</div>`
+ app.scrollTop=0
  paint();scrollTo(0,0)
+}
+function manage(){
+ app.innerHTML=`<header><button class="plain" onclick="home()">‹ 返回</button><b>题库管理</b></header><h2>${esc(course.name)}</h2><p class="space sub">题库和进度只保存在当前浏览器，请保留原文件。</p>${help}<button class="bad wide space" onclick="removeBook()">删除当前题库</button>`
+ app.scrollTop=0
 }
 function resetRound(){if(confirm('重新打乱本轮题目？已收录的错题会保留。')){delete s.r[id()];start(rev)}}
 function start(review){
@@ -310,7 +364,7 @@ function show(keep=false){
  let r=get(),{n,c,total}=stats(r),i=r.ids[r.pos]
  let top=`<header><button class="plain" onclick="home()">‹ 我的题库</button><b>${esc(course.name)}</b>${theme()}</header>`
  if(i===undefined){
- app.innerHTML=top+`<div class="center"><h2>${rev?'错题重刷':names[s.k]}完成</h2><div class="big">${Math.round(100*c/total)}%</div>答对 ${c} 题 · 答错 ${total-c} 题</div><button class="wide cta" onclick="move(-1)">回看作答</button><div class="row space"><button class="grow" onclick="home()">返回题库</button><button class="grow" onclick="delete s.r[id()];start(rev)">再刷一轮</button></div>`
+ app.innerHTML=top+`<div class="finish">${ghost(true)}</div><div class="center"><h2>${rev?'错题重刷':names[s.k]}完成</h2><div class="big">${Math.round(100*c/total)}%</div>答对 ${c} 题 · 答错 ${total-c} 题</div><button class="wide cta" onclick="move(-1)">回看作答</button><div class="row space"><button class="grow" onclick="home()">返回题库</button><button class="grow" onclick="delete s.r[id()];start(rev)">再刷一轮</button></div>`
  // Keep the completed review available for back navigation until returning home.
  if(rev)r.done=true
  save();scrollTo(0,0);return
@@ -319,11 +373,14 @@ function show(keep=false){
  r.draft??={};r.open??={};let arr=o.map((_,j)=>j)
  let order=r.orders[i]??=(s.mix&&!s.k&&!o.some(t=>/上述|以上|[A-E]和[B-E]|[A-E]、[B-E]/.test(t))?shuffle(arr):arr)
  save()
+ const prevScroll=keep?app.querySelector(".sheet")?.scrollTop||0:0
  app.innerHTML=top+`<div class="row"><span class="tag">${rev?'错题 · ':''}${names[s.k]}</span><small>题号 ${i+1}</small><b>${r.pos+1} / ${total}</b></div>${bar(n,total)}
- <div class="q">${q}</div>
- ${response(r,i,o,a,p,order)}
+ <div class="sheet"><div class="q">${q}</div>
+ ${response(r,i,o,a,p,order)}</div>
  <footer><button class="grow" ${r.pos?'':'disabled'} onclick="move(-1)">← 上一题</button><button class="grow cta" ${answered?'':'disabled'} onclick="move(1)">${r.pos===total-1?'查看结果':'下一题 →'}</button></footer>`
- if(!keep)scrollTo(0,0);else if(answered||s.k===3) app.querySelector('footer').scrollIntoView({block:'nearest'})
+ const pane=app.querySelector('.sheet')
+ app.scrollTop=0
+ pane.scrollTop=keep&&(answered||s.k===3)?pane.scrollHeight:prevScroll
 }
 
 init()
