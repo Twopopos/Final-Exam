@@ -78,6 +78,16 @@ h1{display:flex;align-items:center;white-space:nowrap}
 @keyframes whee{15%{transform:scale(1.13,.8)}55%{transform:translateY(-10px) rotate(12deg)}}
 @keyframes flop{35%{transform:scale(1.2,.6)}65%{transform:scale(.95,1)}100%{transform:scale(1.12,.79) rotate(-6deg)}}
 }
+.booklink{display:flex;align-items:center;text-align:left;gap:8px;padding:3px 12px 3px 10px;margin:10px 0 4px;height:clamp(62px,10.7dvh,92px);width:100%;border-radius:13px}
+.booklink .pad{width:42px}.booklink small{font-size:12px;margin-top:2px}.booklink .detective{margin-left:auto;height:93%;max-width:36%}.booklink .arrow{font-size:25px;font-weight:500}
+@media(max-height:680px){.booklink{height:56px;margin:7px 0 2px;padding-left:8px}.booklink .pad{width:38px}}
+@media(max-height:570px){article:has(.booklink) .hero{height:89px}.types button{height:49px}.headrow{margin:0}}
+.tabs{display:flex;gap:5px;margin:15px 0;overflow-x:auto}.tabs button{padding:7px 3px;flex:1;white-space:nowrap;font-size:13px;min-height:37px;border-radius:9px}
+.mist{border:1px solid var(--line);padding:14px;border-radius:14px;margin:12px 0;color:inherit;overflow-wrap:anywhere}
+.mist summary{list-style:none;font-size:15px;line-height:1.6}.mist summary::-webkit-details-marker{display:none}
+.mist summary .row{margin-bottom:10px}.mist summary small:after{content:'　＋'}.mist[open] summary small:after{content:'　−'}
+.mist .entry{padding:9px 10px;border-radius:9px;margin-top:8px;white-space:pre-line}.mist .entry b{display:block;font-size:12px;margin-bottom:4px}
+.mist .neutral{background:var(--tint)}.emptybook .detective{width:135px;margin:32px auto 8px;display:block}
 </style><input hidden id="file" type="file" accept=".docx,.txt,.csv,.xlsx"><div id="warn" hidden>当前浏览器无法保存答题进度。</div><main><article id="app"></article></main><script>
 const title=`<h1>期末周<span>我们完了</span><svg aria-hidden="true" class="floorpet" viewBox="0 0 88 48" stroke="#191822" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="#fffef9">
 <ellipse cx="43" cy="40" rx="39" ry="3" fill="#817d92" stroke="none" opacity=".25"/>
@@ -146,7 +156,7 @@ function choose(i){
  bank=course.groups;while(bank.length<4)bank.push([])
  s={k:bank.findIndex(g=>g.length),r:{},w:[{},{}],mix:false,dark:document.body.classList.contains('dark')}
  try{Object.assign(s,JSON.parse(localStorage.getItem(prefix+course.id)))}catch{}
- while(s.w.length<4)s.w.push({});for(let k of ['0w','1w','2w','3w'])if(s.r[k]?.done)delete s.r[k]
+ while(s.w.length<4)s.w.push({});recoverMistakes();for(let k of ['0w','1w','2w','3w'])if(s.r[k]?.done)delete s.r[k]
  home()
 }
 function landing(){
@@ -394,6 +404,62 @@ const theme=()=>'<button class="plain moon" aria-label="切换深浅色" onclick
 function paint(){document.body.classList.toggle('dark',s.dark);save();if(app.querySelector('.moon'))app.querySelector('.moon').outerHTML=theme()}
 function stats(r){let n=Object.keys(r.p).length,c=r.ids.filter(i=>r.p[i]===bank[s.k][i][2]).length;return {n,c,total:r.ids.length}}
 function bar(n,t){return '<div class="line"><div style="width:'+100*n/t+'%"></div></div>'}
+function detective(){
+return `<svg class="detective" aria-hidden="true" viewBox="0 0 146 94" fill="#fffefa" stroke="#19181e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+<path fill="#ffdc49" stroke-width="1.8" d="M12 25q1 10 7 11-6 1-7 10-1-9-7-10 6-1 7-11M29 8q1 7 6 8-5 1-6 8-1-7-6-8 5-1 6-8M136 43q1 8 6 9-5 1-6 9-1-8-6-9 5-1 6-9"/>
+<ellipse cx="85" cy="83" rx="46" ry="4" fill="#777496" opacity=".19" stroke="none"/>
+<path d="M49 72Q44 5 80 5Q117 4 117 51Q117 72 129 75Q121 88 105 80Q94 88 81 80L52 81Z"/>
+<path d="M68 18l6 7m13-3 9-4M72 39q4-4 9 0M72 55q6 6 12 0" fill="none"/>
+<path d="M71 48h3m29 4h5" stroke="#ffada6" stroke-width="4"/>
+<circle cx="94" cy="41" r="14" fill="none"/><path d="M98 36l-8 5 8 4" fill="none"/>
+<path d="M55 54v20h7V54Z" fill="#ffdf3d"/><circle cx="57" cy="38" r="19" fill="#ffe453"/><circle cx="57" cy="38" r="15"/>
+<path d="M48 31q-4 6-2 11" stroke="#9ddef7" fill="none"/>
+<ellipse cx="61" cy="38" rx="5" ry="7" fill="#17151d"/><circle cx="63" cy="35" r="2" stroke="none"/>
+<path d="M54 72q-2-9 6-9t7 9Z"/>
+<path d="M5 84l13-17q20-5 30 5 16-7 36 0l-3 18q-21-5-37 0-15-6-40-2Z"/>
+<path d="M6 84q23-4 38 3 12-6 37-1M44 86l4-14" fill="none"/>
+<path d="M23 72l12 8m0-8-13 7" stroke="#ff6864"/><path stroke="#a2a0a2" stroke-width="1.8" d="M54 76q10-3 22 0m-24 5q10-3 22 0" fill="none"/>
+</svg>`
+}
+function notebookLink(){
+ const n=s.w.reduce((sum,x)=>sum+Object.keys(x).length,0)
+ return `<button class="booklink" onclick="notebook()"><svg class="pad" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><g transform="rotate(-9 24 24)"><rect x="9" y="4" width="29" height="36" rx="4"/><path d="M12 12q-11-4-6 4l5 1m1 3q-11-4-6 4l5 1m1 3q-11-4-6 4l5 1"/><path stroke="#ff6c66" stroke-width="3" d="M19 15l10 10m0-10L19 25"/><path fill="#ffdf4d" d="M24 36h9v10l-5-3-4 3z"/></g></svg><span>错题本<small>${n} 题</small></span>${detective()}<span class="arrow">›</span></button>`
+}
+function recordMistake(k,i,r,time){
+ s.w[k][i]={pick:r.p[i],order:r.orders?.[i],draft:k===3?r.draft?.[i]:undefined,time}
+}
+function recoverMistakes(){
+ s.w.forEach((bag,k)=>{for(const i of Object.keys(bag)){
+ if(bag[i]!==true)continue
+ for(const key of [k+'r',k+'w']){
+ const r=s.r[key]
+ if(r&&i in r.p&&r.p[i]!==bank[k][i][2]){recordMistake(k,i,r,0);break}
+ }
+ }})
+}
+function mistakeCard(k,i){
+ const [q,o,a,ref]=bank[k][i],log=s.w[k][i],p=log.pick
+ const order=log.order||o.map((_,j)=>j)
+ const fmt=v=>order.map((j,l)=>(k===2?v.includes(abc[j]):j===v)?(k===1?'':abc[l]+' · ')+o[j]:'').filter(Boolean).join('<br>')
+ const mine=p===undefined?'旧记录未保存作答':k===3?(esc(log.draft||'')||'未填写，已自评为还需复习'):fmt(p)
+ return `<details class="mist"><summary><span class="row"><span class="tag">${names[k]}</span><small>题号 ${i+1}</small></span>${q}</summary>
+ ${o.length?'<div class="entry neutral">'+order.map((j,l)=>(k===1?'':abc[l]+' · ')+o[j]).join('<br>')+'</div>':''}
+ <div class="entry bad"><b>原作答</b>${mine}</div>
+ <div class="entry good"><b>${k===3?'参考答案':'正确答案'}</b>${k===3?(ref||'原题未提供参考答案'):fmt(a)}</div></details>`
+}
+function notebook(k=-1,page=0){
+ const ids=[]
+ s.w.forEach((bag,t)=>{if(k===-1||k===t)for(const i of Object.keys(bag))ids.push([t,+i,bag[i].time||0])})
+ ids.sort((x,y)=>y[2]-x[2])
+ const n=ids.length,first=page*20
+ app.innerHTML=`<header><button class="plain" onclick="home()">‹ 我的题库</button><h2>错题本</h2>${theme()}</header>
+ <p class="sub">${esc(course.name)} · ${n} 题</p>
+ <div class="tabs">${[-1,0,2,1,3].map(t=>`<button class="${t===k?'on':''}" onclick="notebook(${t})">${names[t]||'全部'}</button>`).join('')}</div>
+ ${n?'<div class="row"><small>点开题目查看原作答和答案</small>'+(k>=0?'<button class="plain" style="color:var(--blue)" onclick="s.k='+k+';start(true)">重刷此类 →</button>':'')+'</div>'+ids.slice(first,first+20).map(([t,i])=>mistakeCard(t,i)).join(''):'<div class="emptybook center">'+detective()+'暂时没有错题</div>'}
+ ${n>20?`<div class="row"><button ${page?'':'disabled'} onclick="notebook(${k},${page-1})">上一页</button>${page+1} / ${Math.ceil(n/20)}<button ${first+20<n?'':'disabled'} onclick="notebook(${k},${page+1})">下一页</button></div>`:''}`
+ app.scrollTop=0
+}
+
 function home(){
  if(rev&&get()?.done)delete s.r[id()];rev=false;let r=get(),{n,total}=r?stats(r):{n:0,total:bank[s.k].length},w=wrong().length
  app.innerHTML=`<header>${title}${theme()}</header>
@@ -401,6 +467,7 @@ function home(){
  <p>本轮进度 ${n?' · 正确率 '+Math.round(stats(r).c/n*100)+'%':''}</p><strong>${n}</strong> / ${total}${bar(n,total)}</section>${ghost(n>0&&n>=total*.6)}</div>
  <div class="row headrow"><h2>选择题型</h2><button class="plain" onclick="openFile()">＋ 导入题库</button></div>
  <div class="grid types">${[0,2,1,3].map(i=>`<button class="${i===s.k?'on':''}" ${bank[i].length?'':'disabled'} onclick="s.k=${i};home()">${icon(i)}<b>${names[i]}</b><small>${bank[i].length} 题</small></button>`).join('')}</div>
+ ${notebookLink()}
  <div class="row switch">${s.k?'<small>随机出题 · 本轮不重复</small>':'<label class="row">打乱选项<input type="checkbox" '+(s.mix?'checked':'')+' onchange="s.mix=this.checked;save()"></label>'}<button class="plain" onclick="manage()">管理题库 ›</button></div>
  <button class="cta start wide" onclick="start(false)">${r?(n===total?'查看本轮结果':'继续练习'):'开始练习'}　→</button>
  <div class="row actions"><button class="plain" ${w?'':'disabled'} onclick="start(true)">↻ 错题重刷 · ${w}</button>${r?'<button class="plain" onclick="resetRound()">重新开刷</button>':''}</div>`
@@ -425,7 +492,7 @@ function move(delta){let r=get();r.pos=Math.max(0,Math.min(r.ids.length,r.pos+de
 function pick(j){
  let r=get(),i=r.ids[r.pos];if(i in r.p)return
  r.p[i]=j
- if(j!==bank[s.k][i][2])s.w[s.k][i]=true
+ if(j!==bank[s.k][i][2]){if(!(i in s.w[s.k]))recordMistake(s.k,i,r,Date.now())}
  else if(rev)delete s.w[s.k][i]
  show(true)
 }
