@@ -587,13 +587,90 @@ function prepareSections(input){
  let sections=[{kind:'',lines:[]}]
  for(let line of input.split(/\r?\n/)){
  line=line.trim()
- const t=plain(line),h=t.match(head)
+ const t=plain(line),h=t.replace(/^习题训练\s*/,'').replace(/^([一二三四五六七八九十]+)[，,]/,'$1、').match(head)
+ if(/^(?:综述\s+|第.{1,4}章(?:\s|$))/.test(t)){sections.push({kind:'',lines:[]});continue}
  if(!t||/^(窗体顶端|窗体底端)$/.test(t))continue
  if(h){sections.push({kind:canonicalKind(h[1]),lines:[]});continue}
  if(/^(序章|绪论|[一二三四五六七八九十]|第.{1,4}章.*)$/.test(t))continue
  sections.at(-1).lines.push(line)
  }
  return sections
+}
+
+// Keep answer letters separate from option labels even when Word has no spaces.
+function compactChoice(input,kind){
+ if(!['','单选','多选','选择'].includes(kind)||/<img|<sup>|<sub>|答案[:：】]/.test(input))return
+ const styled=[],letters=[]
+ let marking=false
+ for(const c of input){
+ if(/[\uE100-\uE103]/.test(c)){marking=c==='\uE100'||c==='\uE102';continue}
+ for(let j=0;j<c.length;j++)styled.push(marking)
+ letters.push(c)
+ }
+ const text=letters.join('').replace(/\u00a0/g,' ')
+ const pre=text.match(/^(?:([A-H]{1,8})\s*[.．、]?\s*\d{1,3}(?!\d)|\d{1,3}\s*([A-H]{1,8})(?=[.．、， ]))[.．、，, )）]*/)
+ const start=pre?.[0].length||text.match(/^\s*\d+[.．、，, )）]+/)?.[0].length||0
+ const labels=[...text.matchAll(/([A-Ha-h])(?:[.．、，:：,）)]+\s*|[ \t]+|(?=[\u3400-\u9fff《“]))/g)].filter(m=>m.index>=start&&(!/[a-zA-Z（(]/.test(text[m.index-1]||"")||m[1]==="A"&&/[）)。！？?!][A-H]{1,8}$/.test(text.slice(Math.max(0,m.index-9),m.index))))
+ if(labels.length<2)return
+ const first=labels.findIndex(m=>m[1].toUpperCase()==='A')
+ if(first<0)return
+ let offset=first
+ for(let i=0;i<first;i++){
+ const m=labels[i]
+ if(m.index>start&&/(?:\n\s*| {2,})$/.test(text.slice(0,m.index))&&/[.、．，:：,）)]/.test(m[0])){offset=i;break}
+ }
+ let tokens=labels.slice(offset)
+ let stem=text.slice(start,tokens[0].index).trim()
+ if(!stem||tokens[0].index===start||/^[A-H][.．]/.test(stem))return
+ const tail=stem.match(/([A-H]{1,8})[。.]?$/)
+ const inline=stem.match(/[（(]\s*([A-H](?:[、,， ]*[A-H])*)\s*[)）](?!\d)/)
+ let key=pre?.[1]||pre?.[2]||''
+ if(!key&&tail&&/(?:[.（(）)。！？?!：:\s]|[\u3400-\u9fff]|[”’])$/.test(stem.slice(0,tail.index))&&(/[（(]|[?？。]|\s[A-H]$/.test(stem)||/[）)。！？?!：:]$/.test(stem.slice(0,tail.index)))){
+ key=tail[1];stem=stem.slice(0,tail.index).trim().replace(/[（(]$/,'（　）')
+ }
+ if(!key&&inline){key=inline[1].replace(/[、,， ]/g,'');stem=stem.replace(inline[0],'（　）')}
+ const dense=tokens.some((m,i)=>i&&text.slice(tokens[i-1].index,m.index).indexOf('\n')<0)
+ if(!pre&&!tail&&!dense&&!tokens.some(m=>styled[m.index]))return
+ let opts=[],marked=[]
+ for(let i=0;i<tokens.length;i++){
+ const m=tokens[i],idx=abc.indexOf(m[1].toUpperCase()),end=tokens[i+1]?.index??text.length
+ const content=text.slice(m.index+m[0].length,end).trim()
+ if(!content||opts[idx]!==undefined||/\n\s*\d+[.、．]/.test(content))return
+ opts[idx]=content
+ if(styled[m.index]||styled.slice(m.index+m[0].length,end).filter(Boolean).length>content.length/2)marked.push(abc[idx])
+ }
+ if(!Array.from(opts).every(Boolean)||!stem)return
+ const markedKey=marked.sort().join(''),explicit=!!key
+ key=[...new Set(key||markedKey)].sort().join('')
+ if(!key||!explicit&&kind!=='多选'&&key.length===opts.length||[...key].some(x=>!opts[abc.indexOf(x)])||kind==='单选'&&key.length!==1)return
+ const multi=kind==='多选'||key.length>1
+ let reason=!explicit?'按选项格式推断':markedKey&&key!==markedKey?'答案字母与选项标记不一致':''
+ return {k:multi?2:0,item:[stem,opts,multi?key:abc.indexOf(key)],reason}
+}
+function choiceBoundaries(lines,kind){
+ if(!['单选','多选','选择',''].includes(kind))return lines
+ const prefixed=lines.filter(l=>/^(?:[A-H]{1,6}\d{1,3}(?!\d)|\d{1,3}[A-H]+[.、])/.test(plain(l))).length>=2
+ const afterNumber=lines.filter(l=>/^\d+[.、][A-H][\u3400-\u9fff]/.test(plain(l))&&/[（(]/.test(plain(l))).length>=3
+ const out=[]
+ for(const line of lines){
+ const t=plain(line)
+ if(afterNumber&&/^\d+[.、][A-H][\u3400-\u9fff]/.test(t)&&/[（(]/.test(t)){
+ out.push('\uE104'+line.replace(/^(\d+)[.、]([A-H])/,'$2$1.'));continue
+ }
+ if(prefixed&&/^\.?[A-H][.．、 ]+\d{1,3}(?!\d)[\u3400-\u9fff]/.test(t)&&/[（(]/.test(t)&&!/[B-D][.、]/.test(t.slice(2))){
+ out.push('\uE104'+line.replace(/^\.?([A-H])[.．、 ]+(\d{1,3})/,'$1$2.'));continue
+ }
+ if(/^\d{1,3}[”’"][.、]/.test(t)&&/[（(]/.test(t)){out.push(line.replace(/^(\d+)[”’"]/,'$1'));continue}
+ const m=t.match(/^(?:[A-H]{1,6}\s*[.．、]?\s*\d{1,3}(?!\d)|\d{1,3}\s*[A-H]{1,6}(?=[.．、， ]))/)
+ if(prefixed&&m&&(!/^[A-H][.．、]/.test(t)||/[（(]/.test(t)&&!/[B-D][.、]/.test(t))){
+ out.push('\uE104'+line);continue
+ }
+ if(/^\d{1,3}(?=[\u3400-\u9fff])/.test(t)&&/[（(]/.test(t)&&!/^\d+年/.test(t)){
+ out.push(line.replace(/^(\d{1,3})/,'$1.'));continue
+ }
+ out.push(line)
+ }
+ return out
 }
 
 function parseBank(){
@@ -617,6 +694,8 @@ function parseBank(){
  if(reason)item[5]={reason,raw:original}
  }
  function parseItem(text,kind){
+ const packed=compactChoice(text,kind)
+ if(packed){reason=packed.reason;groups[packed.k].push(packed.item);return}
  let raw=text.trim(),t=plain(raw).replace(/\u00a0/g,' ').replace(/^\s*\d+\s*[、.．)），,]\s*/,'')
  if(!t)return
  const tag=t.match(/^[【\[(（]?(单选|多选|判断|主观|简答|问答|论述|解答|填空|计算)题[】\]）):：]?\s*/)
@@ -698,6 +777,11 @@ function parseBank(){
  for(const block of prepareSections(s)){
  let {lines,kind}=block,buf=[],section=[]
  if(!kind&&lines.length===1&&/复习材料|题库$|复习提纲/.test(plain(lines[0]))&&!/[？?]/.test(plain(lines[0])))continue
+ if(!kind&&lines.some(l=>/^[A-H]\d+[.、]/.test(plain(l)))&&lines.some(l=>/^A[.．、]/.test(plain(l))))kind='单选'
+ if(kind==='判断'&&lines.filter(l=>/^[对错]\s*\d+/.test(plain(l))).length>=2){
+ lines=lines.map(l=>plain(l).replace(/^([对错])\s*(\d+)[.、．，, ]*(.*)$/,'$2.$3（$1）'))
+ }
+ lines=choiceBoundaries(lines,kind)
  const numbered=lines.some(x=>/^(?:第\s*\d+\s*题|\d+[、.．)）])/.test(plain(x)))
  const paren=!numbered&&/^[（(]1[）)]/.test(plain(lines[0]||''))&&lines.filter(x=>/^[（(]\d+[）)]/.test(plain(x))).length>=2
  function flush(){if(buf.length){section.push(buf.join('\n'));buf=[]}}
@@ -707,11 +791,12 @@ function parseBank(){
  section=[]
  }
  for(let line of lines){
+ if(line.startsWith('\uE104')){flush();buf.push(line.slice(1));continue}
  let t=plain(line)
  if(/^[Ａ-ＨⒶ-Ⓗⓐ-ⓗ０-９]/.test(t)){line=normalizeBlock(line);t=plain(line)}
  if(/^第\s*\d+\s*题/.test(t)||paren&&/^[（(]\d+[）)]/.test(t)){line=normalizeBlock(line);t=plain(line)}
  if(!numbered&&!paren&&['填空','判断'].includes(kind)&&!/^【?(?:(?:正确|参考)?答案|答)[】：:]/.test(t))flush()
- if(!numbered&&!paren&&buf.some(x=>/^B[.、．]/.test(plain(x)))&&!/^(?:[A-H][.、．]|【?(?:正确|参考)?答案|答[:：])/.test(t))flush()
+ if(!numbered&&!paren&&!lines[0]?.startsWith('\uE104')&&buf.some(x=>/^B[.、．]/.test(plain(x)))&&!/^(?:[A-H][.、．]|【?(?:正确|参考)?答案|答[:：])/.test(t))flush()
  if(!numbered&&!paren&&(kind==='简答'||!kind)&&/[？?]/.test(t)&&buf.length&&!/^[①-⑳（(]/.test(t)&&!buf.some(x=>/^A[.、]/.test(plain(x)))&&(buf.some(x=>/[？?]/.test(x))||!isPrompt(plain(buf[0]))))flush()
  let typed=t.match(/^(?:\d+[、.．]\s*)?[【\[（(](主观|简答|问答|论述|解答|填空|计算)题[】\]）)]/)
  if(typed){finish();kind=typed[1]}
