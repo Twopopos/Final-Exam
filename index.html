@@ -33,6 +33,28 @@ footer{position:static;flex:none;gap:10px;padding:8px 0 0}footer button{min-heig
 @media(min-width:650px) and (min-height:730px){main{padding:22px 0}article{height:calc(100dvh - 44px);border-radius:24px;padding:20px 26px}}
 @media(prefers-reduced-motion:no-preference){.answer.good .ghost,.finish .ghost{animation:hop .55s ease-out 2}.answer.bad .ghost{animation:sink .65s ease-out both}@keyframes hop{50%{transform:translateY(-10px) rotate(6deg)}}@keyframes sink{to{transform:rotate(-7deg) translateY(4px)}}}
 .finish{position:relative;height:120px}.finish .ghost{position:static;height:120px}
+
+/* Keep the controls inside the visible browser viewport. */
+@media (max-width:649px){
+ article:has(.sheet){padding-bottom:max(14px,env(safe-area-inset-bottom));height:100vh;height:100dvh}
+ article:has(.sheet)>:not(.sheet){flex-shrink:0}
+ .sheet{display:flex;flex-direction:column;padding:0 1px}
+ .sheet>.q{flex:none;font-size:var(--stem,18px);line-height:1.55;margin:10px 0 16px;text-wrap:pretty}
+ .sheet>.choices{flex:none;display:grid;gap:clamp(8px,1.4dvh,13px);margin-top:auto;padding:2px 0}
+ .choices .opt{font-size:16px;line-height:1.38;min-height:clamp(48px,8.4dvh,66px);padding:10px 13px;margin:0;gap:12px;touch-action:manipulation}
+ .choices .letter{font-size:14px;min-width:28px;line-height:26px}
+ .choices .answer{margin:5px 0 0}
+ .sheet footer,article:has(.sheet) footer{padding-top:12px}
+ article:has(.sheet) footer button{font-size:16px;min-height:48px}
+ .choices .cta{font-size:15px;min-height:46px}
+ .sheet:has(.choices) .q,.choices .opt .grow{white-space:normal}
+}
+@media (max-height:630px) and (max-width:649px){
+ .choices .opt{min-height:46px;padding:7px 11px}
+ .sheet>.choices{gap:7px}
+ .sheet>.q{margin:4px 0 10px}
+ article:has(.sheet) footer{padding-top:8px}
+}
 </style><input hidden id="file" type="file" accept=".docx,.txt,.csv,.xlsx"><div id="warn" hidden>当前浏览器无法保存答题进度。</div><main><article id="app"></article></main><script>
 const title='<h1>题目周<span>我们完了</span></h1>'
 function ghost(up=false){
@@ -257,7 +279,7 @@ function response(r,i,o,a,p,order){
  ${done||r.open[i]?'<div class="answer on"><b>参考答案</b><br>'+(bank[3][i][3]||'原题未附参考答案，请自行核对。')+'</div>'+(done?'<p class="center">'+(p?'已掌握':'已加入错题')+'</p>':'<div class="row space"><button class="grow bad" onclick="pick(false)">还需复习</button><button class="grow good" onclick="pick(true)">已掌握</button></div>'):'<button class="cta wide" onclick="reveal()">查看参考答案并自评</button>'}`
  const right=j=>m?a.includes(abc[j]):a===j,chosen=j=>m?(p??v).includes(abc[j]):p===j
  let html=order.map((j,l)=>`<button class="opt ${done?(right(j)?'good':chosen(j)?'bad':''):chosen(j)?'on':''}" ${done?'aria-disabled="true"':'onclick="'+(m?'toggle':'pick')+'('+j+')"'}><span class="letter">${s.k===1?(j?'×':'✓'):abc[l]}</span><span class="grow">${o[j]}</span>${m&&chosen(j)?'已选':''}${done?(right(j)?'✓':chosen(j)?'✕':''):''}</button>`).join('')
- if(!done)return html+(m?`<button class="wide cta" ${v?'':'disabled'} onclick="pick(get().draft[${i}])">提交答案 · 已选 ${v.length} 项</button>`:'<div class="center sub">点击选项即可作答</div>')
+ if(!done)return html+(m?`<button class="wide cta" ${v?'':'disabled'} onclick="pick(get().draft[${i}])">提交答案 · 已选 ${v.length} 项</button>`:'')
  return html+`<div role="status" class="answer ${p===a?'good':'bad'}"><b>正确答案　${m?a.split('').join('、'):s.k===1?o[a]:abc[order.indexOf(a)]}</b><br>${p===a?'回答正确':'回答错误 · 已加入错题本'}${ghost(p===a)}</div>`
 }
 async function parseFile(file){
@@ -373,12 +395,19 @@ function show(keep=false){
  r.draft??={};r.open??={};let arr=o.map((_,j)=>j)
  let order=r.orders[i]??=(s.mix&&!s.k&&!o.some(t=>/上述|以上|[A-E]和[B-E]|[A-E]、[B-E]/.test(t))?shuffle(arr):arr)
  save()
+ const displayQ=s.k===3?q:q.replace(/([\u3400-\u9fff])\s*\n\s*(?=[\u3400-\u9fff])/g,'$1').replace(/[（(]\s*[）)]/g,'（　）')
+ const length=displayQ.replace(/<[^>]+>/g,'').length
+ const stemSize=length<=46?20:length<=80?19:length<=125?18:length<=190?17:16
  const prevScroll=keep?app.querySelector(".sheet")?.scrollTop||0:0
  app.innerHTML=top+`<div class="row"><span class="tag">${rev?'错题 · ':''}${names[s.k]}</span><small>题号 ${i+1}</small><b>${r.pos+1} / ${total}</b></div>${bar(n,total)}
- <div class="sheet"><div class="q">${q}</div>
- ${response(r,i,o,a,p,order)}</div>
+ <div class="sheet"><div class="q" style="--stem:${stemSize}px">${displayQ}</div>
+ ${s.k===3?response(r,i,o,a,p,order):'<div class="choices">'+response(r,i,o,a,p,order)+'</div>'}</div>
  <footer><button class="grow" ${r.pos?'':'disabled'} onclick="move(-1)">← 上一题</button><button class="grow cta" ${answered?'':'disabled'} onclick="move(1)">${r.pos===total-1?'查看结果':'下一题 →'}</button></footer>`
  const pane=app.querySelector('.sheet')
+ if(typeof window!=='undefined'&&window.matchMedia('(max-width:649px)').matches&&s.k!==3){
+ const stem=pane.querySelector('.q')
+ for(let size=stemSize;size>16&&pane.scrollHeight>pane.clientHeight+1;size--)stem.style.setProperty('--stem',(size-1)+'px')
+ }
  app.scrollTop=0
  pane.scrollTop=keep&&(answered||s.k===3)?pane.scrollHeight:prevScroll
 }
