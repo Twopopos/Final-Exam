@@ -4,8 +4,8 @@
 main{max-width:640px;margin:auto;padding:32px 18px}article{background:var(--card);padding:28px;border-radius:26px;box-shadow:0 12px 45px #224e9510}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:26px}h1,h2,p{margin:0}h1{font-size:27px;letter-spacing:-1px}h2{font-size:18px;margin:26px 0 12px}small,.sub{color:var(--muted);font-size:14px}button,select{font:inherit;color:inherit;border:1.5px solid var(--line);border-radius:15px;cursor:pointer;padding:14px;background:var(--card);touch-action:manipulation}button:active{transform:scale(.985)}button:disabled{opacity:.4;cursor:default}button{font-weight:600}button small{display:block;font-weight:400;margin-top:4px}.plain{background:transparent;border:none;padding:5px;color:var(--muted)}.on{background:var(--tint);border-color:var(--blue);color:var(--blue)}.cta{background:#1459f5;color:white;border:0;min-height:54px}.wide,select{width:100%}.grow{flex:1}.line{height:7px;border-radius:8px;background:var(--line);overflow:hidden;margin:14px 0}.line div{background:var(--blue);height:100%;border-radius:8px}.tag{background:var(--tint);color:var(--blue);font-size:14px;padding:4px 10px;border-radius:8px;font-weight:600}.q{font-size:20px;font-weight:650;margin:25px 0 20px}.q,.opt,.answer{white-space:pre-line;overflow-wrap:anywhere}img{max-width:100%;vertical-align:middle;height:auto}.opt{width:100%;text-align:left;display:flex;align-items:center;gap:12px;margin:11px 0;font-weight:450;font-size:17px}.letter{border-radius:50%;background:var(--tint);min-width:32px;text-align:center;line-height:32px;font-weight:650}.good{color:#08784b;background:#e6fbf0;border-color:#56cb94}.bad{color:#bc2736;background:#fff0f1;border-color:#ff959f}.opt:is(.bad,.good) .letter{background:#ffffffaa}.answer{padding:15px;border-radius:14px;margin-top:20px}.center{text-align:center;margin:20px 0}footer{position:sticky;bottom:0;padding:16px 0 max(12px,env(safe-area-inset-bottom));background:var(--card)}input{width:19px;height:19px;accent-color:var(--blue)}.mark{display:inline-block;width:28px;height:19px;background:#155aff;transform:skewY(-12deg);border-radius:4px;box-shadow:0 4px var(--card),0 8px #81acff;margin:0 14px 5px 0}.space{margin:22px 0}.big{font-size:42px;font-weight:700;color:var(--blue)}
 @media(max-width:550px){main{padding:0}article{border-radius:0;min-height:100dvh;padding:24px 18px 8px}.q{font-size:19px}}
 body.dark{background:#101726;color:#edf4ff;--card:#182236;--muted:#adbed6;--line:#344661;--tint:#263d65;--blue:#91baff;color-scheme:dark}
-.drop{padding:32px 18px;text-align:center;border:2px dashed #8caeff;border-radius:20px;background:var(--tint)}.drop svg{color:var(--blue)}.drop h2{margin:10px 0}.drop button{margin:24px 0 12px}details{border-top:1px solid var(--line);padding:16px 0;color:var(--muted);font-size:15px}summary{cursor:pointer;font-weight:600}details p{margin-top:12px;overflow-wrap:anywhere}#title{display:block;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;margin-top:8px}header b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header button{white-space:nowrap}#warn{padding:12px;background:#fff1de;color:#813e11}.q{overflow-wrap:anywhere}</style><input hidden id="file" type="file" accept=".docx,.txt,.csv,.xlsx"><div id="warn" hidden>当前浏览器无法保存答题进度。</div><main><article id="app"></article></main><script>
-const app=document.querySelector('#app'),names=['单选题','判断题'],abc='ABCDEFGH'
+.drop{padding:32px 18px;text-align:center;border:2px dashed #8caeff;border-radius:20px;background:var(--tint)}.drop svg{color:var(--blue)}.drop h2{margin:10px 0}.drop button{margin:24px 0 12px}details{border-top:1px solid var(--line);padding:16px 0;color:var(--muted);font-size:15px}summary{cursor:pointer;font-weight:600}details p{margin-top:12px;overflow-wrap:anywhere}#title{display:block;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;margin-top:8px}header b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header button{white-space:nowrap}#warn{padding:12px;background:#fff1de;color:#813e11}.q{overflow-wrap:anywhere}textarea{width:100%;min-height:155px;padding:14px;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:14px;font:inherit;margin-bottom:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .center{margin:0}.opt.on{border-color:var(--blue);color:var(--blue)}.grid button:disabled{opacity:.45}.grid button small{margin:2px}</style><input hidden id="file" type="file" accept=".docx,.txt,.csv,.xlsx"><div id="warn" hidden>当前浏览器无法保存答题进度。</div><main><article id="app"></article></main><script>
+const app=document.querySelector('#app'),names=['单选题','判断题','多选题','简答题'],abc='ABCDEFGH'
 let db,course,bank,s,rev=false,courses=[],pending
 const id=()=>s.k+(rev?'w':'r'),get=()=>s.r[id()],wrong=()=>Object.keys(s.w[s.k]).map(Number)
 const prefix='localquiz:'+location.pathname+':'
@@ -23,23 +23,20 @@ function txn(op,...args){
 function choose(i){
  course=courses[i];rev=false
  if(!course)return landing()
- bank=course.groups
- s={k:bank[0].length?0:1,r:{},w:[{},{}],mix:false,dark:document.body.classList.contains('dark')}
+ bank=course.groups;while(bank.length<4)bank.push([])
+ s={k:bank.findIndex(g=>g.length),r:{},w:[{},{}],mix:false,dark:document.body.classList.contains('dark')}
  try{Object.assign(s,JSON.parse(localStorage.getItem(prefix+course.id)))}catch{}
- for(let k of ['0w','1w'])if(s.r[k]?.done)delete s.r[k]
+ while(s.w.length<4)s.w.push({});for(let k of ['0w','1w','2w','3w'])if(s.r[k]?.done)delete s.r[k]
  home()
 }
 function landing(){
- app.innerHTML=`<header><h1><i class="mark"></i>我的题库</h1><span class="tag">本地模式</span></header>
+ app.innerHTML=`<header><h1><i class="mark"></i>我的题库 <small>2.0</small></h1><span class="tag">本地版 2.0</span></header>
  <section class="drop"><svg viewBox="0 0 64 64" width="66" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 21V13Q8 9 12 9H26L33 16H52Q56 16 56 20V24M5 24H59L54 53H10Z"/><path d="M32 46V31M25 38L32 31L39 38"/></svg>
- <h2>导入第一份题库</h2><p class="sub">从设备中选择文件，自动区分单选和判断题</p>
+ <h2>导入第一份题库</h2><p class="sub">从设备中选择文件，识别单选、多选、判断和简答题</p>
  <button class="cta wide" onclick="openFile()">＋ 选择本地文件</button><small>DOCX · XLSX · CSV · TXT</small></section>
  <p class="center sub">文件只在本机解析，题库和进度保存在当前浏览器。</p>`+help
 }
-const help=`<details><summary>支持哪些题库格式？</summary>
-<p>Word（.docx）支持每题一行的表格，或题目、选项、答案分行的段落。TXT 请用 UTF-8 编码。每题末尾单独写「正确答案：B」或「答案：正确」。</p>
-<p>Excel（.xlsx）和 CSV 的首行列名为「题目、A、B、C、D、答案」，判断题可留空选项。支持 A–H 单选，判断题填正确或错误。</p>
-<p>每份文件作为一个题库。暂不支持 PDF、扫描件、多选题和独立答案表。导入后请抽查题目。清除网站数据会删除本地记录，请保留原文件。</p></details>`
+const help=`<details><summary>题库格式与判分规则</summary><p>Word 或 TXT 每题用数字编号，选项按 A.、B. 分行。答案可写「答案：A」「答案：AC」「答案：正确」。Word 也支持红字选项和题干括号里的答案。红黑判断题请使用「判断题」章节标题。</p><p>简答题请先写「简答题」标题，每题单独编号，参考答案用「答：」或「参考答案：」开头，多行要点可用（1）（2）。</p><p>Excel / CSV 表头为题目、A、B、C、D、答案，可增加题型列。多选须全部选对，简答对照答案自行评分。请核对原文颜色和预览，保留原始文件。</p></details>`
 const picker=document.querySelector('#file')
 function openFile(){picker.value='';picker.click()}
 function backHome(){pending=null;course?home():landing()}
@@ -47,14 +44,14 @@ picker.onchange=async()=>{
  let file=picker.files[0];if(!file)return
  app.innerHTML='<p class="center">正在本机读取题库…</p>'
  try{
- const {groups,errors}=await parseFile(file),[a,b]=groups.map(g=>g.length)
+ const {groups,errors,notes}=await parseFile(file),count=groups.flat().length
  pending={groups,id:crypto.randomUUID(),name:file.name.replace(/\.[^.]+$/,'')}
  app.innerHTML=`<header><button class="plain" onclick="backHome()">‹ 返回</button><b>核对导入</b><span></span></header>
  <label>课程名称<input id="title" class="wide" maxlength="80" value="${esc(pending.name)}"></label>
- <div class="row space">${names.map((n,i)=>'<div class="grow center tag">'+n+' · '+groups[i].length+' 题</div>').join('')}</div>
- ${errors.length?`<details open><summary>有 ${errors.length} 条内容未识别，已跳过</summary><p>${errors.slice(0,8).map(esc).join('<br>')}</p></details>`:''}
- ${a+b?groups.map((g,k)=>g.length?`<details><summary>预览${names[k]}首题</summary><div class="q">${g[0][0]}</div>${g[0][1].map((v,j)=>'<p>'+abc[j]+'　'+v+'</p>').join('')}<p>答案　${k?g[0][1][g[0][2]]:abc[g[0][2]]}</p></details>`:'').join(''):'<p>没有识别到带答案的题目，请核对文件格式。</p>'+help}
- <button class="cta wide space" ${a+b?'':'disabled'} onclick="commitBook(this)">确认导入 ${a+b} 题</button><button class="plain wide" onclick="openFile()">重新选择文件</button>`
+ <div class="grid space">${names.map((n,i)=>'<div class="grow center tag">'+n+' · '+groups[i].length+' 题</div>').join('')}</div>
+ <p class="sub">${[...notes].join(' ')}</p>${errors.length?`<details open><summary>有 ${errors.length} 条内容未识别，已跳过</summary><p>${errors.slice(0,8).map(esc).join('<br>')}</p></details>`:''}
+ ${count?groups.map((g,k)=>g.length?`<details><summary>预览${names[k]}首题</summary><div class="q">${g[0][0]}</div>${g[0][1].map((v,j)=>'<p>'+abc[j]+'　'+v+'</p>').join('')}<p>答案　${k===3?g[0][3]||'自评':k===2?g[0][2]:k?g[0][1][g[0][2]]:abc[g[0][2]]}</p></details>`:'').join(''):'<p>没有识别到带答案的题目，请核对文件格式。</p>'+help}
+ <button class="cta wide space" ${count?'':'disabled'} onclick="commitBook(this)">确认导入 ${count} 题</button><button class="plain wide" onclick="openFile()">重新选择文件</button>`
  }catch(e){app.innerHTML='<p>读取失败。'+esc(e.message)+'</p>'+help+'<button class="cta wide space" onclick="backHome()">返回题库</button>'}
 }
 async function commitBook(btn){
@@ -123,46 +120,95 @@ function readTable(rows,ingest){
  for(const row of rows.slice(1)){
  if(!row.join('').trim())continue
  const opts=Array.from('ABCDEFGH',c=>{let t=row[h.indexOf(c)]?.trim();return t?'\n'+c+'. '+t:''}).join('')
- ingest((row[stem]||'')+opts+'\n答案：'+(row[ans]||''))
+ ingest((row[stem]||'')+opts+'\n答案：'+(row[ans]||''),(row[h.indexOf('题型')]||'').replace('题',''))
  }
  return true
 }
+const plain=t=>t.replace(/[\uE100\uE101]/g,'').trim()
+function red(t){
+ let n=0
+ for(let m of t.matchAll(/\uE100([^\uE101]*)\uE101/g))n+=m[1].replace(/\s/g,'').length
+ return n>plain(t).replace(/\s/g,'').length/2
+}
 function parseBank(){
- const groups=[[],[]],errors=[]
- function ingest(text){
- let t=text.replace(/\u00a0/g,' ').trim().replace(/^\s*\d+\s*[、.．)）]\s*/,'')
+ const groups=[[],[],[],[]],errors=[],notes=new Set()
+ const reject=t=>errors.push(plain(t).replace(/<[^>]*>/g,'').slice(0,60))
+ function ingest(text,kind=''){
+ let raw=text.trim(),t=plain(raw).replace(/\u00a0/g,' ').replace(/^\s*\d+\s*[、.．)），,]\s*/,'')
  if(!t)return
- const reject=()=>errors.push(t.replace(/<[^>]*>/g,'').slice(0,48))
- let m=t.match(/(?:【?(?:参考|正确|标准)?答案】?\s*[:：]?\s*)([A-Ha-h]|正确|错误|对|错|是|否|√|✓|×|✗|true|false)\s*[。.]?\s*$/i)
- if(!m)return reject()
- let q=t.slice(0,m.index).trim(),a=m[1].toUpperCase()
- if(!q)return reject()
- if(!/^[A-H]$/.test(a)){
- groups[1].push([q,['正确','错误'],/^(正确|对|是|√|✓|TRUE)$/.test(a)?0:1]);return
+ const m=/(?:【?(?:参考|正确|标准)?答案】?\s*[:：]|【(?:参考|正确|标准)?答案】|(?:^|\n)答[:：]|(?:^|\n)(?:正确)?答案(?=\s*[A-H对错√×]))/i.exec(t)
+ let q=m?t.slice(0,m.index).trim():t,a=m?t.slice(m.index+m[0].length).trim():''
+ if(kind==='简答'||kind==='问答'||kind==='论述'){
+ if(!a){let rr=raw.split('\n'),idx=rr.findIndex((l,i)=>i&&red(l));if(idx>0){a=plain(rr.slice(idx).join('\n'));q=plain(rr.slice(0,idx).join('\n'))}}
+ if(q)groups[3].push([q,[],true,a]);if(!a)notes.add('部分简答题没有参考答案，仅供自评。');return
  }
- let parts=q.split(/(?:^[ \t]*([A-H])(?:[.．、:：)）]|(?=[ （\t]))|[（(]([A-H])[)）](?!<sub>))/m)
+ const ans=a.toUpperCase().replace(/[。.]$/,'').trim()
+ if(/^(正确|错误|对|错|是|否|√|✓|×|✗|TRUE|FALSE)$/.test(ans)&&q){groups[1].push([q,['正确','错误'],/^(正确|对|是|√|✓|TRUE)$/.test(ans)?0:1]);return}
+ if(kind==='判断'&&!a){
+ if(!kindRed)return reject(t)
+ notes.add('判断题按整题红字为正确、黑字为错误识别，请核对。')
+ groups[1].push([q.replace(/[(（]\s*[)）]\s*[。.]?$/,''),['正确','错误'],red(raw)?0:1]);return
+ }
+ let inline=q.match(/[(（]\s*([A-H]{1,8})\s*[)）]/)
+ if(inline&&(!a||kind==='单选'||kind==='多选')&&inline.index<q.search(/\n\s*A/)){
+ q=q.replace(inline[0],'（　）');a=a||inline[1]
+ }
+ let parts=q.split(/(?:^[ \t]*([A-H])(?:[.．、:：)），,]|(?=[ （\t]))|[（(]([A-H])[)）](?!<sub>))/m)
  if(parts.length<7)parts=q.split(/(?:^|\s+)([A-H])[.．、)）]|[（(]([A-H])[)）](?!<sub>)/m)
- const opts=[]
+ if(parts.length<7&&a&&q&&!/^[A-H\s、,，]+$/i.test(a)&&!kind){groups[3].push([q,[],true,a]);return}
+ let opts=[]
  for(let j=1;j<parts.length;j+=3){
  const c=parts[j]||parts[j+1]
- if(c!==abc[opts.length])return reject()
- opts.push(parts[j+2].trim().replace(new RegExp('^'+c+'[.．、]\\s*'),''))
+ if(opts[abc.indexOf(c)]!==undefined)return reject(t)
+ opts[abc.indexOf(c)]=parts[j+2].trim().replace(new RegExp('^'+c+'[.．、]\\s*'),'')
  }
- let answer=abc.indexOf(a)
- if(!parts[0].trim()||opts.length<2||!opts.every(Boolean)||!opts[answer])return reject()
- groups[0].push([parts[0].trim(),opts,answer])
+ if(!a)for(let l of raw.split('\n')){let c=plain(l).match(/^([A-H])[.．、:：)），,\s]/);if(c&&red(l))a+=c[1]}
+ let key=[...new Set(a.toUpperCase().replace(/[\s、,，;；.。+]/g,''))].sort().join('')
+ if(!parts[0].trim()||opts.length<2||!Array.from(opts).every(Boolean)||!key||[...key].some(x=>!opts[abc.indexOf(x)])||kind==='单选'&&key.length!==1)return reject(t)
+ let multi=key.length>1||kind==='多选'
+ groups[multi?2:0].push([parts[0].trim(),opts,multi?key:abc.indexOf(key)])
  }
+ let kindRed=false
  function blocks(s){
- let buf=[]
- for(let line of s.split(/\r?\n/)){
- if(/^(?:[一二三四五六、.\s]*)(?:单选题|选择题|判断题|单项选择题)(?:\s*（.*）)?$/.test(line.trim()))continue
- if(/^\s*\d+[.、．]\s*/.test(line)&&buf.join('').trim()&&!buf.some(l=>/^\s*[A-H][.、． ]/.test(l))){ingest(buf.join('\n'));buf=[]}
+ let lines=s.split(/\r?\n/).map(x=>x.trim()).filter(plain),kind='',buf=[],section=[]
+ function flush(){if(buf.length){section.push(buf.join('\n'));buf=[]}}
+ function finish(){
+ flush();kindRed=section.some(red)&&section.some(t=>!red(t))
+ if(kind==='填空'){notes.add('已跳过填空题章节。')}else for(let item of section)ingest(item,kind)
+ section=[]
+ }
+ for(let line of lines){
+ let t=plain(line),h=t.match(/^(?:[一二三四五六七八九十\d]+[、.．\s]*)?(单项选择|单选|多项选择|多选|选择|判断|填空|简答|问答|论述)题(?:\s*[（(].*)?$/)
+ if(h){finish();kind=h[1].replace('项选择','选');continue}
+ if(/^(序章|绪论|[一二三四五六七八九十]|第.{1,4}章.*)$/.test(t))continue
+ if(/^\d+[、.．,，)）]/.test(t)||kind==='判断'&&/^\d+[\u4e00-\u9fff]/.test(t)){
+ flush()
+ if(kind==='判断'&&/^\d+[\u4e00-\u9fff]/.test(t))line=line.replace(/^(?:\uE100)?\d+/,u=>u+'.')
+ }
+ if(/^[A-D][\u4e00-\u9fff]/.test(t)&&kind!=='判断')line=line.replace(/^([\uE100]*[A-D])/,'$1.')
+ if(buf.length===4&&/^A[.、]/.test(plain(buf[1]))&&/^C[.、]/.test(plain(buf[3]))&&!/^[A-H]/.test(t)&&!t.includes('答案')&&kind==='单选'){line='D.'+line;notes.add('个别缺少 D 标签的独立选项已按顺序补标。')}
  buf.push(line)
- if(/(?:正确|参考|标准)?答案】?\s*[:：]?\s*\S+\s*$/.test(line)){ingest(buf.join('\n'));buf=[]}
+ if(/^(?:【?(?:参考|正确|标准)?答案】?\s*[:：]?\s*|答[:：])\S+/.test(t)&&!['简答','论述','问答'].includes(kind))flush()
  }
- ingest(buf.join('\n'))
+ finish()
  }
- return {groups,errors,ingest,blocks}
+ return {groups,errors,ingest,blocks,notes}
+}
+function toggle(j){
+ const r=get(),i=r.ids[r.pos],v=r.draft[i]||'',c=abc[j]
+ r.draft[i]=v.includes(c)?v.replace(c,''):[...v,c].sort().join('')
+ show(true)
+}
+function draft(v){let r=get();r.draft[r.ids[r.pos]]=v;save()}
+function reveal(){let r=get();r.open[r.ids[r.pos]]=true;show(true)}
+function response(r,i,o,a,p,order){
+ const done=p!==undefined,m=s.k===2,v=r.draft[i]||''
+ if(s.k===3)return `<textarea placeholder="在这里写答案，也可以口述后自评" oninput="draft(this.value)" ${done||r.open[i]?'readonly':''}>${esc(v)}</textarea>
+ ${done||r.open[i]?'<div class="answer on"><b>参考答案</b><br>'+(bank[3][i][3]||'原题未附参考答案，请自行核对。')+'</div>'+(done?'<p class="center">'+(p?'已掌握':'已加入错题')+'</p>':'<div class="row space"><button class="grow bad" onclick="pick(false)">还需复习</button><button class="grow good" onclick="pick(true)">已掌握</button></div>'):'<button class="cta wide" onclick="reveal()">查看参考答案并自评</button>'}`
+ const right=j=>m?a.includes(abc[j]):a===j,chosen=j=>m?(p??v).includes(abc[j]):p===j
+ let html=order.map((j,l)=>`<button class="opt ${done?(right(j)?'good':chosen(j)?'bad':''):chosen(j)?'on':''}" ${done?'aria-disabled="true"':'onclick="'+(m?'toggle':'pick')+'('+j+')"'}><span class="letter">${s.k===1?(j?'×':'✓'):abc[l]}</span><span class="grow">${o[j]}</span>${m&&chosen(j)?'已选':''}${done?(right(j)?'✓':chosen(j)?'✕':''):''}</button>`).join('')
+ if(!done)return html+(m?`<button class="wide cta" ${v?'':'disabled'} onclick="pick(get().draft[${i}])">提交答案 · 已选 ${v.length} 项</button>`:'<div class="center sub">点击选项即可作答</div>')
+ return html+`<div role="status" class="answer ${p===a?'good':'bad'}"><b>${p===a?'回答正确':'回答错误'}</b><br>正确答案　${m?a.split('').join('、'):s.k===1?o[a]:abc[order.indexOf(a)]+' · '+o[a]}</div>`
 }
 async function parseFile(file){
  if(file.size>32*1024*1024)throw Error('文件超过 32 MB，请分开导入。')
@@ -199,7 +245,7 @@ async function parseFile(file){
  media.set(rel.getAttribute('Id'),'<img alt="题目插图" src="data:image/'+path.split('.').pop().toLowerCase().replace(/^jpg$/,'jpeg')+';base64,'+btoa(str)+'">')
  }
  const attr=(x,name)=>Array.from(x.attributes).find(a=>a.localName===name)?.value
- const para=p=>all(p,'r').map(r=>{
+ const para=(p,color=false)=>all(p,'r').map(r=>{
  let val=''
  for(const x of r.children){
  if(x.localName==='t')val+=esc(x.textContent)
@@ -207,7 +253,7 @@ async function parseFile(file){
  if(x.localName==='tab')val+=' '
  if(x.localName==='drawing')for(let b of all(x,'blip'))val+=media.get(attr(b,'embed'))||'【图片无法识别】'
  }
- const a=all(r,'vertAlign')[0],v=a&&attr(a,'val')
+ if(color===true&&all(r,'color').some(z=>/^(FF0000|C00000)$/i.test(attr(z,'val'))))val=val.replace(/[^\n]+/g,'\uE100$&\uE101'); const a=all(r,'vertAlign')[0],v=a&&attr(a,'val')
  return v==='superscript'?'<sup>'+val+'</sup>':v==='subscript'?'<sub>'+val+'</sub>':val
  }).join('')
  let tables=all(doc,'tbl')
@@ -218,7 +264,7 @@ async function parseFile(file){
  ingest(row.join('\n'))
  }
  }
- const outside=new Set(tables.flatMap(t=>all(t,'p')));const text=all(doc,'p').filter(p=>!outside.has(p)).map(para).join('\n')
+ const outside=new Set(tables.flatMap(t=>all(t,'p')));const text=all(doc,'p').filter(p=>!outside.has(p)).map(p=>para(p,true)).join('\n')
  if(!tables.length||text.includes('答案'))blocks(text)
  }
  }else throw Error('请选择 DOCX、XLSX、CSV 或 TXT 文件。')
@@ -231,10 +277,10 @@ function stats(r){let n=Object.keys(r.p).length,c=r.ids.filter(i=>r.p[i]===bank[
 function bar(n,t){return '<div class="line"><div style="width:'+100*n/t+'%"></div></div>'}
 function home(){
  if(rev&&get()?.done)delete s.r[id()];rev=false;let r=get(),{n,total}=r?stats(r):{n:0,total:bank[s.k].length},w=wrong().length
- app.innerHTML=`<header><h1><i class="mark"></i>我的题库</h1>${theme()}</header>
+ app.innerHTML=`<header><h1><i class="mark"></i>我的题库 <small>2.0</small></h1>${theme()}</header>
  <label class="sub" for="course">选择课程</label><select id="course" onchange="choose(+this.value)" style="margin-top:8px;font-weight:650">${courses.map((c,i)=>'<option value="'+i+'" '+(course===c?'selected':'')+'>'+esc(c.name)+'</option>').join('')}</select>
  <div class="row"><button class="plain" style="color:var(--blue)" onclick="openFile()">＋ 导入题库</button><button class="plain" onclick="removeBook()">删除本题库</button></div>
- <h2>选择题型</h2><div class="row">${names.map((v,i)=>`<button class="grow ${i===s.k?'on':''}" ${bank[i].length?"":"disabled"} onclick="s.k=${i};home()">${v}<small>${bank[i].length} 题</small></button>`).join('')}</div>
+ <h2>选择题型</h2><div class="grid">${names.map((v,i)=>`<button class="grow ${i===s.k?'on':''}" ${bank[i].length?"":"disabled"} onclick="s.k=${i};home()">${v}<small>${bank[i].length} 题</small></button>`).join('')}</div>
  <div class="space"><div class="row"><b>本轮进度</b><span class="sub">${n} / ${total} 题</span></div>${bar(n,total)}<div class="row sub"><span>⤨ 随机出题 · 本轮不重复</span><span>${n?'正确率 '+Math.round(stats(r).c/n*100)+'%':''}</span></div></div>
  ${s.k?'':`<label class="row space">打乱选项顺序<input type="checkbox" ${s.mix?'checked':''} onchange="s.mix=this.checked;save()"></label>`}
  <button class="cta wide" onclick="start(false)">${r?(n===total?'查看本轮结果':'继续练习'):'开始练习'}</button>
@@ -245,7 +291,7 @@ function home(){
 function resetRound(){if(confirm('重新打乱本轮题目？已收录的错题会保留。')){delete s.r[id()];start(rev)}}
 function start(review){
  rev=review
- if(!get()){
+ if(rev&&get()?.done)delete s.r[id()];if(!get()){
  let ids=rev?wrong():bank[s.k].map((_,i)=>i)
  if(!ids.length)return home()
  s.r[id()]={ids:shuffle(ids),p:{},pos:0,orders:{}}
@@ -270,15 +316,14 @@ function show(keep=false){
  save();scrollTo(0,0);return
  }
  let [q,o,a]=bank[s.k][i],p=r.p[i],answered=p!==undefined
- let arr=o.map((_,j)=>j)
+ r.draft??={};r.open??={};let arr=o.map((_,j)=>j)
  let order=r.orders[i]??=(s.mix&&!s.k&&!o.some(t=>/上述|以上|[A-E]和[B-E]|[A-E]、[B-E]/.test(t))?shuffle(arr):arr)
  save()
  app.innerHTML=top+`<div class="row"><span class="tag">${rev?'错题 · ':''}${names[s.k]}</span><small>题号 ${i+1}</small><b>${r.pos+1} / ${total}</b></div>${bar(n,total)}
  <div class="q">${q}</div>
- ${order.map((j,l)=>`<button class="opt ${answered?(j===a?'good':j===p?'bad':''):''}" ${answered?'aria-disabled="true"':'onclick="pick('+j+')"'}><span class="letter">${s.k?(j?'×':'✓'):abc[l]}</span><span class="grow">${o[j]}</span>${answered?(j===a?'✓':j===p?'✕':''):''}</button>`).join('')}
- ${answered?`<div role="status" class="answer ${p===a?'good':'bad'}"><b>${p===a?'回答正确':'回答错误'}</b><br>正确答案　${s.k?'':abc[order.indexOf(a)]+' · '}${o[a]}</div>`:'<div class="center sub">点击选项即可作答</div>'}
+ ${response(r,i,o,a,p,order)}
  <footer><button class="grow" ${r.pos?'':'disabled'} onclick="move(-1)">← 上一题</button><button class="grow cta" ${answered?'':'disabled'} onclick="move(1)">${r.pos===total-1?'查看结果':'下一题 →'}</button></footer>`
- if(!keep)scrollTo(0,0);else app.querySelector('footer').scrollIntoView({block:'nearest'})
+ if(!keep)scrollTo(0,0);else if(answered||s.k===3) app.querySelector('footer').scrollIntoView({block:'nearest'})
 }
 
 init()
