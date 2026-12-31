@@ -125,6 +125,15 @@ article:has(.booklink) .hero{height:82px}
 .editform #ea{min-height:120px}.editform #etype{background:var(--card);color:inherit;border:1px solid var(--line);padding:10px;border-radius:10px;font-size:16px}
 .editform .plain{color:var(--blue)}.editform .bad{color:#dc4554}.editform .cta{margin:10px 0}.editform .q{white-space:pre-wrap}
 .study img,.mist img{cursor:zoom-in}.zoom{background:var(--card);color:inherit;border:0;border-radius:16px;max-width:96vw;max-height:90dvh;padding:10px}.zoom img{display:block;width:88vw;max-width:none}.zoom::backdrop{background:#0009}
+.library header{gap:6px}.library header button:last-child,.checkbook{color:var(--blue)}
+.library label{display:flex;gap:6px;align-items:center;min-height:44px;justify-content:center;font-size:14px}
+.library input[type=checkbox]{margin:0;width:21px;height:21px;accent-color:var(--blue)}
+.bookrows{display:grid;gap:9px;margin:6px 0 16px}
+.bookrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px;padding:6px 8px 6px 0;border:1.5px solid var(--line);border-radius:14px;align-items:stretch}
+.bookrow.active{border-color:var(--blue)}.bookrow:has(input:checked){background:var(--tint)}
+.bookrow .bookname{text-align:left;overflow-wrap:anywhere;font-size:15px;padding:7px 0;white-space:normal}
+.bookname small{display:block;margin-top:4px;font-weight:400}.checkbook{font-size:13px;align-self:center;min-height:44px}
+.library .batch{position:sticky;bottom:0;padding:10px 0;background:var(--card)}.batch button:disabled{opacity:.5}
 </style><input hidden id="file" type="file" accept=".docx,.txt,.csv,.xlsx"><div id="warn" hidden>当前浏览器无法保存答题进度。</div><main><article id="app"></article></main><script>
 const title=`<h1><span class="wordmark">期末周我们完了</span><svg aria-hidden="true" class="floorpet" viewBox="0 0 88 48" stroke="#191822" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="#fffef9">
 <ellipse cx="43" cy="40" rx="39" ry="3" fill="#817d92" stroke="none" opacity=".25"/>
@@ -377,12 +386,6 @@ async function commitBook(btn){
  pending.name=title;btn.disabled=true
  try{await txn('add',pending);courses.push(pending);pending=null;choose(courses.length-1)}catch{alert('本地保存失败，请检查浏览器存储空间或权限。');btn.disabled=false}
 }
-async function removeBook(){
- if(!confirm('删除本机的「'+course.name+'」和对应练习记录？原文件不受影响。'))return
- await txn('delete',course.id);courses=courses.filter(c=>c.id!==course.id)
- try{localStorage.removeItem(prefix+course.id)}catch{}
- choose(0)
-}
 async function init(){
  document.body.classList.toggle('dark',matchMedia('(prefers-color-scheme:dark)').matches)
  try{
@@ -559,12 +562,25 @@ function inferBlank(raw,q){
  if(!keys.length||!stem.replace(/[◊\s。，]/g,'')||keys.some(v=>!v||v.includes('<img'))||stem.includes('___')||keys.length!==stem.split('◊').length-1)return null
  return [stem.trim(),[],true,keys]
 }
+// Use semantic cues for free responses. Objective items have independent structural evidence.
+const pageRef=/^[ \t　]*(?:[（(]?\s*(?:[pPＰｐ]{1,2}\.?|第)\s*\d+(?:\s*[-—–~～至﹣－、,，]\s*[pPＰｐ]?\s*\d+)*\s*页?[）)]?)/
+function isPrompt(t){
+ const v=t.replace(/<[^>]*>/g,'').trim()
+ return /[？?]/.test(v)||/^(?:请(?:你|结合.{0,18}?)?)?(?:简述|简答|试述|概述|论述|阐述|列举|举例说明|说明|分析|比较|谈谈|解释|简析|简要说明|试分析|试论|回答|写出|指出|描述|归纳|阐明|辨析|名词解释|计算下列|求解|如何|怎样|为什么|为何|何为|什么是|有哪些|怎么|试举|简要回答|简要概括)/.test(v)||/(?:是什么|有哪些|有何|为什么|如何理解|怎样理解|有什么区别|有哪几种|包括哪些|指什么|什么关系)/.test(v)
+}
 function proseParts(q){
+ // Keep the textbook locator with the prompt, even when pasted on the same line.
+ const first=q.search(/[？?]/)
+ if(first>=0){
+ const rest=q.slice(first+1)
+ const locator=rest.match(pageRef)?.[0]||''
+ const answer=rest.slice(locator.length).trim()
+ if(answer&&!/[?？]/.test(answer)&&!/^<img /.test(answer))
+ return [q.slice(0,first+1+locator.length).trim(),answer]
+ }
  const lines=q.split('\n')
- let j=lines.findIndex((v,i)=>i>0&&/^(?:[（(]1[）)]|第一[、，：:是])/.test(v))
- if(j>0&&/[?？]/.test(lines.slice(j).join('')))return
- if(j<0&&lines.length>1&&/[？?]\s*(?:[Pp]\s*\d+)?$/.test(lines[0])&&!/[？?]/.test(lines.slice(1).join('')))j=1
- if(j>0)return [lines.slice(0,j).join('\n'),lines.slice(j).join('\n')]
+ const split=lines.findIndex((v,i)=>i>0&&/^(?:[（(]1[）)]|第一[、，：:是]|(?:内涵|含义|定义|概念|特点|特征|意义|作用|原因|内容|要点|表现|措施|原则|答案|答)\s*[:：])/.test(v.trim()))
+ if(split>0&&isPrompt(lines.slice(0,split).join(''))&&!/[?？]/.test(lines.slice(split).join('')))return [lines.slice(0,split).join('\n'),lines.slice(split).join('\n')]
 }
 function prepareSections(input){
  const head=/^(?:[一二三四五六七八九十\d]+[、.．\s]*)?(单项选择|单选|多项选择|多选|选择|判断|是非|正误|填空|简答|问答|论述|主观|解答|简述|名词解释|计算|运算)题?[：:]?(?:\s*[（(].*)?$/
@@ -593,7 +609,7 @@ function parseBank(){
  parseItem(normalizeBlock(text),kind)
  const k=groups.findIndex((g,i)=>g.length>before[i])
  if(k<0){
- const label=kind==='填空'?'空位和答案无法配对':kind==='判断'?'缺少明确的正误标记':'未找到完整题干、选项或答案'
+ const label=reason||(kind==='填空'?'空位和答案无法配对':kind==='判断'?'缺少明确的正误标记':'未找到完整题干、选项或答案')
  loose.push({raw:original,reason:label,kind});errors.push(original);return
  }
  let item=groups[k].at(-1)
@@ -612,12 +628,8 @@ function parseBank(){
  if(!kind&&/^(试计算|计算下列|计算[:：]|求解下列)/.test(q))kind='计算'
  if(!kind&&!a&&/(?:_{2,}[^_\n]+_{2,}|＿{2,}[^＿\n]+＿{2,})/.test(q)&&!/(?:^|\s)A[.、．:：]/.test(q))kind='填空'
  if(!a&&(!kind||['主观','简答','问答','论述','解答'].includes(kind))&&!/\n\s*A[、.．]/.test(q)){
- const parts=splitPoints(q)
- if(parts){[q,a]=parts;kind='简答';reason='按圈号分隔答案'}
- else if(kind==='简答'||!kind&&/[？?]/.test(q)&&!q.includes('A.')){
- const pair=proseParts(q)
- if(pair){[q,a]=pair;kind='简答';reason='按问句或分点推断答案'}
- }
+ const parts=proseParts(q)||splitPoints(q)
+ if(parts){[q,a]=parts;kind='简答';reason='根据问句、页码或分点推断答案'}
  }
  if(kind==='填空'||(!kind&&a&&/[_＿]{2,}/.test(q)&&!/^[A-H]$/i.test(a)&&!/(?:^|\s)A[.、．：: ）)]/.test(q))){
  if(!a){
@@ -635,7 +647,11 @@ function parseBank(){
  if(parts){[q,a]=parts;reason='末尾独立图片作为解答'}
  }
  if(!a){let rr=raw.split('\n'),idx=rr.findIndex((l,i)=>i&&red(l));if(idx>0){reason='按颜色分隔答案';a=plain(rr.slice(idx).join('\n'));q=plain(rr.slice(0,idx).join('\n'))}}
- if(q)groups[kind==='计算'?5:3].push([q,[],true,a]);if(!a)notes.add('部分题目没有可识别的参考答案。');return
+ if(kind!=='计算'&&!m&&!isPrompt(q)){
+ reason='疑似知识点，未检测到提问或作答要求';return reject(t)
+ }
+ if(!a){reason='未能确定答案边界，请核对原文';return reject(t)}
+ if(q)groups[kind==='计算'?5:3].push([q,[],true,a]);return
  }
  if(!a&&(kind==='判断'||!kind&&!/(?:^|\s)A[.、]/.test(q))){
  const end=q.match(/(?:[（(]\s*(正确|错误|对|错|√|✔|✓|∨|×|✕|✗|✘|T|F|TRUE|FALSE|X)\s*[）)]|([√✔✓∨×✕✗✘])|\s+(正确|错误|对|错|TRUE|FALSE|T|F))[。.]?$/i)
@@ -696,7 +712,7 @@ function parseBank(){
  if(/^第\s*\d+\s*题/.test(t)||paren&&/^[（(]\d+[）)]/.test(t)){line=normalizeBlock(line);t=plain(line)}
  if(!numbered&&!paren&&['填空','判断'].includes(kind)&&!/^【?(?:(?:正确|参考)?答案|答)[】：:]/.test(t))flush()
  if(!numbered&&!paren&&buf.some(x=>/^B[.、．]/.test(plain(x)))&&!/^(?:[A-H][.、．]|【?(?:正确|参考)?答案|答[:：])/.test(t))flush()
- if(!numbered&&!paren&&kind==='简答'&&/[？?]\s*(?:[Pp]\s*\d+)?$/.test(t)&&buf.some(x=>/[？?]/.test(x)))flush()
+ if(!numbered&&!paren&&(kind==='简答'||!kind)&&/[？?]/.test(t)&&buf.length&&!/^[①-⑳（(]/.test(t)&&!buf.some(x=>/^A[.、]/.test(plain(x)))&&(buf.some(x=>/[？?]/.test(x))||!isPrompt(plain(buf[0]))))flush()
  let typed=t.match(/^(?:\d+[、.．]\s*)?[【\[（(](主观|简答|问答|论述|解答|填空|计算)题[】\]）)]/)
  if(typed){finish();kind=typed[1]}
  if(/^(序章|绪论|[一二三四五六七八九十]|第.{1,4}章.*)$/.test(t))continue
@@ -748,8 +764,8 @@ function splitSolutionImages(q){
 function repairStudy(groups){
  for(const item of groups[3]){
  if(item[3])continue
- const parts=splitPoints(item[0])
- if(parts){item[0]=parts[0];item[3]=parts[1]}
+ const parts=proseParts(item[0])||splitPoints(item[0])
+ if(parts){item[0]=parts[0];item[3]=parts[1];if(item[5])item[5].reason='已重新划分题干与答案，请核对'}
  }
  for(const item of groups[5]){
  if(!item[3]){
@@ -1058,8 +1074,53 @@ function home(){
  installSwipe();paint();scrollTo(0,0)
 }
 function manage(){
- app.innerHTML=`<header><button class="plain" onclick="home()">‹ 返回</button><b>题库管理</b></header><h2>${esc(course.name)}</h2><p class="space sub">题库和进度只保存在当前浏览器，请保留原文件。</p>${reviewSummary(course)}${help}<button class="bad wide space" onclick="removeBook()">删除当前题库</button>`
+ app.innerHTML=`<section class="library"><header><button class="plain" onclick="home()">‹ 返回</button><b>题库管理</b><button class="plain" onclick="openFile()">＋ 导入</button></header>
+ <div class="row"><h2>全部题库 · ${courses.length}</h2><label><input type="checkbox" id="allBooks" onchange="selectBooks(this.checked)">全选</label></div>
+ <div class="bookrows">${courses.map((b,j)=>{
+ const count=b.groups.reduce((n,g)=>n+g.length,0),issues=reviewRows(b).filter(r=>r.reason).length
+ return `<div class="bookrow ${b===course?'active':''}"><label><input class="bookcheck" type="checkbox" value="${j}" onchange="countBooks()" aria-label="选择${esc(b.name)}"></label>
+ <button class="bookname plain" onclick="choose(${j})"><b>${esc(b.name)}</b><small>${b===course?'当前 · ':''}${count} 题${issues?' · 待核对 '+issues:''}</small></button>
+ <button class="plain checkbook" onclick="choose(${j});openReview()">核对 ›</button></div>`
+ }).join('')}</div>
+ <p class="sub">点题库名称切换，勾选左侧方框可批量删除。题库和进度只保存在当前浏览器。</p>
+ ${help}
+ <div class="batch"><button id="deleteBooks" class="bad wide" disabled onclick="removeBooks()">删除所选题库（0）</button></div></section>`
  app.scrollTop=0
+}
+function selectBooks(on){
+ for(const box of app.querySelectorAll('.bookcheck'))box.checked=on
+ countBooks()
+}
+function countBooks(){
+ const n=app.querySelectorAll('.bookcheck:checked').length
+ field('allBooks').checked=n===courses.length
+ field('allBooks').indeterminate=n>0&&n<courses.length
+ field('deleteBooks').disabled=!n
+ field('deleteBooks').textContent='删除所选题库（'+n+'）'
+}
+function deleteInTransaction(ids){
+ return new Promise((resolve,reject)=>{
+ const tx=db.transaction('books','readwrite')
+ tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error)
+ try{const store=tx.objectStore('books');for(const id of ids)store.delete(id)}
+ catch(e){tx.abort();reject(e)}
+ })
+}
+async function removeBooks(){
+ const chosen=Array.from(app.querySelectorAll('.bookcheck:checked'),box=>courses[+box.value])
+ if(!chosen.length||!confirm('确定删除这 '+chosen.length+' 个题库？\n\n'+chosen.map(b=>'· '+b.name).join('\n')+'\n\n将同时删除对应进度和错题记录，无法撤销。原始文件不受影响。'))return
+ const ids=new Set(chosen.map(b=>b.id)),panel=app.querySelector('.library')
+ panel.inert=true
+ try{await deleteInTransaction(ids)}
+ catch{panel.inert=false;alert('删除失败，题库已保留。请重试。');return}
+ courses=courses.filter(b=>!ids.has(b.id))
+ try{
+ for(const id of ids)localStorage.removeItem(prefix+id)
+ if(!courses.length)localStorage.removeItem(prefix+'active')
+ }catch{alert('题库已删除，浏览器未能清理全部进度缓存。')}
+ if(!courses.length){course=bank=s=null;rev=false;return landing()}
+ if(ids.has(course.id))choose(0)
+ manage()
 }
 function resetRound(){if(confirm('重新打乱本轮题目？已收录的错题会保留。')){delete s.r[id()];start(rev)}}
 function start(review){
