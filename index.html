@@ -134,6 +134,21 @@ article:has(.booklink) .hero{height:82px}
 .bookrow .bookname{text-align:left;overflow-wrap:anywhere;font-size:15px;padding:7px 0;white-space:normal}
 .bookname small{display:block;margin-top:4px;font-weight:400}.checkbook{font-size:13px;align-self:center;min-height:44px}
 .library .batch{position:sticky;bottom:0;padding:10px 0;background:var(--card)}.batch button:disabled{opacity:.5}
+.buddy.sleep .body{transform:scaleY(.86)}
+.buddy.sleep .eyes,.buddy.flat .eyes{animation:none}
+.buddy .flair{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+.buddy.sleep .body{animation:doze 3.2s ease-in-out infinite}
+.buddy.sleep .flair{animation:petZ 2.6s ease-in-out infinite}
+.buddy.flat .body{animation:plop .55s ease-out both}
+.buddy.dizzy .body{animation:wobble .48s ease-in-out 2}
+.buddy.stars .body,.buddy.cheer .body{animation:whee .48s ease-in-out 2,drift 3s 1s infinite}
+.buddy:not(.sleep) .flair{animation:glint 1.5s ease-in-out infinite}
+@keyframes petZ{0%{opacity:0;transform:translate(-3px,4px)}50%{opacity:1}100%{opacity:0;transform:translate(2px,-4px)}}
+@keyframes plop{0%{transform:scale(.86,1.5)}60%{transform:scale(1.05,.73)}}
+@keyframes wobble{25%{transform:rotate(-11deg)}75%{transform:rotate(11deg)}}
+@keyframes glint{50%{transform:scale(.86);opacity:.62}}
+}
 </style><input hidden id="file" type="file" accept=".docx,.txt,.csv,.xlsx"><div id="warn" hidden>当前浏览器无法保存答题进度。</div><main><article id="app"></article></main><script>
 const title=`<h1><span class="wordmark">期末周我们完了</span><svg aria-hidden="true" class="floorpet" viewBox="0 0 88 48" stroke="#191822" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="#fffef9">
 <ellipse cx="43" cy="40" rx="39" ry="3" fill="#817d92" stroke="none" opacity=".25"/>
@@ -143,22 +158,106 @@ const title=`<h1><span class="wordmark">期末周我们完了</span><svg aria-hi
 <path d="M13 33h3m14-1h3" stroke="#ffaaa1"/></g>
 <path fill="#ffe252" d="M60 4l4 5 6-1-3 5 2 6-6-2-5 4v-7l-5-4 6-1z"/>
 </svg></h1>`
+// The pet derives its expression from the visible round. It never writes to the score.
+function petMood(r,i){
+ if(!(i in r.p)){
+  if(r.open[i]||s.k===2&&r.draft[i])return 'study'
+  return ['idle','wink','study','idle','peek'][r.pos%5]
+ }
+ const right=j=>r.p[j]===bank[s.k][j][2],ok=right(i)
+ let run=1
+ for(let n=r.pos-1;n>=0&&run<10;n--){
+  const j=r.ids[n]
+  if(!(j in r.p)||right(j)!==ok)break
+  run++
+ }
+ if(!ok)return run>=3?'flat':run===2?'dizzy':'oops'
+ if(run>=10)return 'cool'
+ if(run>=5)return 'stars'
+ return ['yay','wink','cheer','yay'][run-1]
+}
+const petLines={
+ idle:['你答题，我放哨','我没偷看答案','今天也陪你刷！'],
+ peek:['嘘，我在思考','让我也瞅一眼'],
+ study:['眼镜一戴，开始！','我也记个笔记'],
+ yay:['击个掌！','好耶，拿下！'],wink:['收到你的暗号！','眨眼发射！'],
+ cheer:['欢呼小队就位！','给你撒花！'],stars:['连对五题啦！','眼里全是星星！'],
+ cool:['十连对，太酷了！','墨镜借你戴！'],
+ oops:['我陪你再试试','先记下，下次会了'],dizzy:['我也有点晕','慢慢来，别急'],
+ flat:['趴会儿再战！','扶我一下…好了！'],sleep:['醒啦！轮到我了？','刚梦到放假了']
+}
+function petArt(m){
+ const ink='#191822',gold='#ffdb48',pink='#ff788c',sky='#8edbff'
+ const path=(d,fill='none',w=2.6,stroke=ink)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`
+ const gem=(x,y,c=gold)=>path('M'+x+' '+y+'q1 5 5 6-4 0-5 6-1-5-5-6 4-1 5-6Z',c,1.6)
+ const heart=(x,y)=>path('M'+x+' '+y+'c-6-6-12 3 0 9 12-6 6-15 0-9Z',pink,1.5)
+ const closed='M19 22q3 4 6 0M36 22q3 4 6 0'
+ const eyes={
+ idle:'M23 21v4m15-4v4',wink:'M22 21v4M42 20l-6 3 6 2',
+ yay:'M19 24q3-7 7 0m9 0q3-7 7 0',cheer:'M20 20l6 4-6 2m22-6-6 4 6 2',
+ peek:'M21 20v4m15-4v4',oops:'M19 24l7-3m9 0 7 3',
+ dizzy:'M18 23a4.4 4.4 0 1 1 4 4q-4 0-2-4l2-1m13 1a4.4 4.4 0 1 1 4 4q-4 0-2-4l2-1',
+ flat:'M18 20l8 7m0-7-8 7m18-7 8 7m0-7-8 7',
+ sleep:closed,love:closed,study:'M22 22v2m17-2v2',surprise:'M22 20v5m17-5v5'
+ }
+ const mouth=['yay','cheer','stars','love'].includes(m)?path('M27 27h8q-4 11-8 0Z',pink,1.9):
+ ['sleep','peek','surprise'].includes(m)?path('M28 29a2.7 2.7 0 1 0 5.4 0 2.7 2.7 0 1 0-5.4 0',m==='sleep'?'#ffb9ad':ink,1.5):
+ path(({oops:'M27 30q4-6 8 0',flat:'M27 31h8',dizzy:'M26 31l3-2 3 2 3-2',cool:'M28 29q6 2 8-2',study:'M29 29h4'})[m]||'M27 26q4 6 8 0')
+ const extras={
+  study:path('M15 23a7 7 0 1 1 14 0 7 7 0 1 1-14 0m14 0q2-2 3 0m0 0a7 7 0 1 1 14 0 7 7 0 1 1-14 0','none',2),
+  cool:path('M13 19h36l-2 3q-1 8-11 5l-4-6h-2l-3 6q-11 3-12-5Z',ink,1.5)+path('M22 21l-3 3m23-3-3 3','none',1.8,'white'),
+  stars:gem(22,16)+gem(40,16),
+  oops:path('M46 23q8 11 0 10-6-1 0-10Z',sky,1.4),
+  peek:path('M19 16l5-2m10 0 5 2','none',2),
+  sleep:path('M35 29q5 1 4 6q-5 1-4-6Z',sky,1.3)
+ }
+ const effects={
+  sleep:path('M46 10h6l-6 6h6m2-14h8l-8 8h8','none',2.4,'#879bff'),
+  dizzy:path('M6 21l-3-5 5-2-3-5M55 16l5 2-4 5','none',2.5,'#f0a935'),
+  stars:gem(7,7)+gem(56,3),cool:gem(7,11)+gem(54,6)+gem(57,25),
+  wink:gem(54,7),love:heart(9,9)+heart(53,3),
+  cheer:path('M4 16l4 3m46-5 4-6','none',3,pink)+path('M11 5l2 6m44 10 5-2','none',3,'#659cff'),
+  surprise:path('M53 13l5-8m-1 13 5-2','none',3,'#ffa51c'),
+  flat:gem(54,18),yay:gem(8,6)
+ }
+ const arms=['yay','stars','cheer','surprise'].includes(m)?'M15 30Q2 13 5 29Q7 36 14 36M48 29Q59 12 58 27Q57 35 50 35':
+ m==='love'?'M17 34q10-7 10 1m18-1q-10-7-10 1':
+ m==='flat'?'M16 33Q3 30 4 40H17m28-7q13-3 14 7H45':'M17 32q10-2 6 5m21-5q-9-2-6 5'
+ const crown=path('M27 9l-1-7 5 4 4-5 1 6 6-1-4 6Z',gold)
+ return `<ellipse cx="32" cy="45" rx="19" ry="2" fill="#8882ac" opacity=".3" stroke="none"/>
+ <g class="body"><g${m==='flat'?' transform="translate(-2 19) scale(1.06 .58)"':''}>
+ ${path('M12 37Q12 8 31 8Q49 7 51 31L56 39Q51 44 44 39Q38 46 31 39Q25 46 19 39Q6 45 12 37Z','#fffef9')}
+ ${m==='flat'?'<g transform="translate(-12 2) rotate(-16 33 10)">'+crown+'</g>':crown}
+ ${path('M17 28h4m19 0h4','none',3.5,'#ffaaa0')}
+ <g class="eyes">${eyes[m]?path(eyes[m]):''}</g>${mouth}${extras[m]||''}${path(arms,'#fffef9')}
+ ${m==='love'?heart(31,32):''}</g></g><g class="flair">${effects[m]||''}</g>`
+}
+let petNap,petTouches=0
+function setPet(el,m){
+ el.className='buddy '+m
+ el.querySelector('svg').innerHTML=petArt(m)
+}
+function petAwake(){
+ clearTimeout(petNap)
+ const el=app.querySelector('.buddy')
+ if(!el)return
+ if(el.classList.contains('sleep'))setPet(el,el.dataset.mood)
+ petNap=setTimeout(()=>{if(el.isConnected)setPet(el,'sleep')},35000)
+}
 function buddy(mood){
- const face=mood==='yay'?'M20 24q3-7 6 0m9 0q3-7 6 0M27 27q3 8 7 0Z':mood==='oops'?'M20 24l6-3m9 0 6 3M27 29q3-5 7 0':'M23 21v4m15-4v4M28 26q2 4 5 0'
- return `<button class="buddy ${mood}" aria-label="摸摸小幽灵" onclick="patPet(this)"><svg viewBox="0 0 64 50" fill="#fffef9" stroke="#191822" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
- <ellipse cx="32" cy="45" rx="19" ry="2" fill="#8882ac" opacity=".3" stroke="none"/>
- <g class="body"><path d="M12 37Q12 8 31 8Q49 7 51 31L56 39Q51 44 44 39Q38 46 31 39Q25 46 19 39Q6 45 12 37Z"/>
- <path fill="#ffda46" d="M27 9l-1-7 5 4 4-5 1 6 6-1-4 6Z"/>
- <path d="${face}" class="eyes" fill="none"/><path d="M17 28h4m19 0h4" stroke="#ffaaa0" stroke-width="3.5"/>
- <path fill="#fffef9" d="${mood==='yay'?'M15 30Q2 13 5 29Q7 36 14 36M48 29Q59 12 58 27Q57 35 50 35':'M17 31q10-2 6 5m21-5q-9-2-6 5'}"/>
- ${mood==='oops'?'<path fill="#92dcff" d="M46 24q8 10 0 9-5-1 0-9Z" stroke-width="1.3"/>':''}</g></svg><output aria-live="polite"></output></button>`
+ if(typeof window!=='undefined')queueMicrotask(petAwake)
+ return `<button class="buddy ${mood}" data-mood="${mood}" aria-label="摸摸小幽灵" onclick="patPet(this)"><svg viewBox="0 0 64 50" fill="#fffef9" stroke="#191822" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${petArt(mood)}</svg><output aria-live="polite"></output></button>`
 }
 function patPet(el){
- const phrases=el.classList.contains('oops')?['错题本见！','陪你再刷一遍','没事，我也选错了']:el.classList.contains('yay')?['击个掌！','这题拿下！','给你加颗星 ☆']:['我醒了！','摸鱼被发现了','你答题，我放哨','再摸就睡着了']
+ const asleep=el.classList.contains('sleep'),lines=petLines[asleep?'sleep':el.dataset.mood]
+ clearTimeout(el.timer)
+ petAwake()
+ const pose=asleep?'surprise':['love','cheer','surprise','wink'][petTouches%4]
+ setPet(el,pose)
+ el.classList.add('pat')
  const out=el.querySelector('output')
- el.classList.remove('pat');void el.offsetWidth;el.classList.add('pat')
- out.textContent=phrases[Math.floor(Math.random()*phrases.length)]
- clearTimeout(el.timer);el.timer=setTimeout(()=>{out.textContent='';el.classList.remove('pat')},1350)
+ out.textContent=lines[petTouches++%lines.length]
+ el.timer=setTimeout(()=>{if(el.isConnected){out.textContent='';setPet(el,el.dataset.mood)}},1550)
 }
 function ghost(up=false){
 return `<svg aria-hidden="true" class="ghost" viewBox="0 0 164 126" fill="#fffef9" stroke="#17161a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -1225,6 +1324,11 @@ function pick(j){
  else if(rev)delete s.w[s.k][i]
  show(true)
 }
+for(const type of ['input','scroll','keydown','pointerdown']){
+ app.addEventListener?.(type,e=>{
+ if(!e.target.closest?.('.buddy')&&app.querySelector('.buddy'))petAwake()
+ },{capture:true,passive:true})
+}
 app.addEventListener?.('click',event=>{
  const image=event.target.closest('.study img,.mist img')
  if(!image||typeof HTMLDialogElement==='undefined')return
@@ -1255,7 +1359,7 @@ function show(keep=false){
  r.marks??={}
  const scroll=keep?app.querySelector('.sheet')?.scrollTop||0:0
  const nav=`<button class="grow" ${r.pos?'':'disabled'} onclick="move(-1)">← 上一题</button><button class="grow cta" onclick="move(1)">${r.pos===total-1?'查看结果':'下一题 →'}</button>`
- app.innerHTML=top+`<div class="row petrow"><span class="tag">${names[s.k]}</span><small>题号 ${i+1}</small>${buddy(answered?(p?'yay':'oops'):'idle')}<b>${r.pos+1} / ${total}</b></div>${bar(n,total)}
+ app.innerHTML=top+`<div class="row petrow"><span class="tag">${names[s.k]}</span><small>题号 ${i+1}</small>${buddy(petMood(r,i))}<b>${r.pos+1} / ${total}</b></div>${bar(n,total)}
  <div class="sheet study">${studyView(r,i,q,bank[s.k][i][3])}${r.open[i]&&s.k!==4?(answered?'<p class="center">'+(p?'已掌握':'已加入错题')+'</p>':'<div class="row space"><button class="grow bad" onclick="rateStudy(false)">还需复习</button><button class="grow good" onclick="rateStudy(true)">已掌握</button></div>'):''}</div><footer>${studyFooter(r,i,nav)}</footer>`
  app.scrollTop=0;app.querySelector('.sheet').scrollTop=scroll;return
  }
@@ -1263,7 +1367,7 @@ function show(keep=false){
  const length=displayQ.replace(/<[^>]+>/g,'').length
  const stemSize=length<=46?20:length<=80?19:length<=125?18:length<=190?17:16
  const prevScroll=keep?app.querySelector(".sheet")?.scrollTop||0:0
- app.innerHTML=top+`<div class="row petrow"><span class="tag">${rev?'错题 · ':''}${names[s.k]}</span><small>题号 ${i+1}</small>${buddy(answered?(p===a?'yay':'oops'):'idle')}<b>${r.pos+1} / ${total}</b></div>${bar(n,total)}
+ app.innerHTML=top+`<div class="row petrow"><span class="tag">${rev?'错题 · ':''}${names[s.k]}</span><small>题号 ${i+1}</small>${buddy(petMood(r,i))}<b>${r.pos+1} / ${total}</b></div>${bar(n,total)}
  <div class="sheet"><div class="q" style="--stem:${stemSize}px">${displayQ}</div>
  ${s.k===3?response(r,i,o,a,p,order):'<div class="choices">'+response(r,i,o,a,p,order)+'</div>'}</div>
  <footer><button class="grow" ${r.pos?'':'disabled'} onclick="move(-1)">← 上一题</button><button class="grow cta" ${answered?'':'disabled'} onclick="move(1)">${r.pos===total-1?'查看结果':'下一题 →'}</button></footer>`
