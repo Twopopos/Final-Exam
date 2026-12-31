@@ -118,6 +118,7 @@ article:has(.booklink) .hero{height:82px}
 .types button{height:46px}
 .booklink{height:48px}
 }
+.formula{vertical-align:middle;max-width:100%;height:auto}.dark .formula{filter:invert(1)}
 </style><input hidden id="file" type="file" accept=".docx,.txt,.csv,.xlsx"><div id="warn" hidden>当前浏览器无法保存答题进度。</div><main><article id="app"></article></main><script>
 const title=`<h1><span class="wordmark">期末周我们完了</span><svg aria-hidden="true" class="floorpet" viewBox="0 0 88 48" stroke="#191822" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="#fffef9">
 <ellipse cx="43" cy="40" rx="39" ry="3" fill="#817d92" stroke="none" opacity=".25"/>
@@ -185,7 +186,7 @@ function txn(op,...args){
 function choose(i){
  course=courses[i];rev=false
  if(!course)return landing()
- bank=course.groups;while(bank.length<6)bank.push([])
+ bank=course.groups;while(bank.length<6)bank.push([]);repairStudy(bank)
  s={k:bank.findIndex(g=>g.length),r:{},w:[{},{}],mix:false,dark:document.body.classList.contains('dark')}
  try{Object.assign(s,JSON.parse(localStorage.getItem(prefix+course.id)))}catch{}
  while(s.w.length<6)s.w.push({});recoverMistakes();for(let k of ['0w','1w','2w','3w','4w','5w'])if(s.r[k]?.done)delete s.r[k]
@@ -343,8 +344,9 @@ function studyView(r,i,q,ref){
  return t+(open?'<span class="solution">'+esc(val)+'</span>':`<span class="slot"><input aria-label="第${j+1}空" autocomplete="off" style="width:${Math.min(15,Math.max(5,ref[j].length+1))}em" value="${esc(val)}" oninput="updateBlank(this,${j})"><b style="color:${mark?'#069658':'#da3544'}">${mark==null?'':mark?'✓':'✕'}</b></span>`)
  }).join('')+'</div>'+(open?'<p class="sub">已显示原题答案</p>':marked?'<p class="sub">已按首次作答计分，可修改后再判断。</p>':'')
  }
+ const oldNote=open&&bank[s.k][i][4]===true?'<p class="sub">旧版导入时丢失了部分公式。请重新导入原 Word 文件恢复可读取的内容。</p>':''
  let result=ref?.match(/(?:^|\n)(?:最终答案|最终结果|答|结果|答案)[:：]\s*([^\n]+)/)
- return '<div class="q" style="font-size:18px">'+q+'</div>'+(s.k===3?'<textarea class="mini" oninput="draft(this.value)" placeholder="写下要点，或口述后对照答案" '+(open?'readonly':'')+'>'+esc(r.draft[i]||'')+'</textarea>':'')+(open?`<div class="answer on">${s.k===5&&result&&result.index>0?'<b>最终答案</b><br>'+result[1]+'<br><br>':''}<b>${s.k===5?'原题解答':'参考答案'}</b><br>${ref||'原题未提供可识别的答案'}</div>`:'')
+ return '<div class="q" style="font-size:18px">'+q+'</div>'+(s.k===3?'<textarea class="mini" oninput="draft(this.value)" placeholder="写下要点，或口述后对照答案" '+(open?'readonly':'')+'>'+esc(r.draft[i]||'')+'</textarea>':'')+(open?`<div class="answer on">${s.k===5&&result&&result.index>0?'<b>最终答案</b><br>'+result[1]+'<br><br>':''}<b>${s.k===5?'原题解答':'参考答案'}</b><br>${ref||'原题未提供可识别的答案'}</div>`:'')+oldNote
 }
 function studyFooter(r,i,nav){
  if(!r.open[i])return (s.k===4?'<button class="grow" onclick="checkFill()">判断正误</button>':'')+'<button class="cta grow" onclick="seeKey()">显示答案</button>'
@@ -387,6 +389,10 @@ function parseBank(){
  const m=/(?:【?(?:参考|正确|标准)?答案】?\s*[:：]|【(?:参考|正确|标准)?答案】|(?:^|\n)\s*(?:答|解|解答|解题过程|参考解答|解析)\s*[:：]|【(?:解答|解析|参考解答)】|(?:^|\n)(?:正确)?答案(?=\s*[A-H对错√×]))/i.exec(t)
  let q=m?t.slice(0,m.index).trim():t,a=m?t.slice(m.index+m[0].length).trim():''
  if(!kind&&/^(试计算|计算下列|计算[:：]|求解下列)/.test(q))kind='计算'
+ if(!a&&(!kind||['主观','简答','问答','论述','解答'].includes(kind))&&!/\n\s*A[、.．]/.test(q)){
+ const parts=splitPoints(q)
+ if(parts){[q,a]=parts;kind='简答'}
+ }
  if(kind==='填空'||(!kind&&a&&/[_＿]{2,}/.test(q)&&!/^[A-H]$/i.test(a)&&!/(?:^|\s)A[.、．：: ）)]/.test(q))){
  const item=readBlank(raw.replace(/\uE102/g,'\uE100').replace(/\uE103/g,'\uE101'),q,a)
  if(item)groups[4].push(item);else{reject(t);notes.add('部分填空的空位与答案无法一一对应，已跳过。')}
@@ -466,6 +472,106 @@ function response(r,i,o,a,p,order){
  if(!done)return html+(m?`<button class="wide cta" ${v?'':'disabled'} onclick="pick(get().draft[${i}])">提交答案 · 已选 ${v.length} 项</button>`:'')
  return html+`<div role="status" class="answer ${p===a?'good':'bad'}"><b>正确答案　${m?a.split('').join('、'):s.k===1?o[a]:abc[order.indexOf(a)]}</b><br>${p===a?'回答正确':'回答错误 · 已加入错题本'}${ghost(p===a)}</div>`
 }
+function splitPoints(q){
+ const i=q.search(/[①❶➀㊀⑴]/)
+ if(i<=0)return
+ const head=q.slice(0,i).trim(),tail=q.slice(i).trim()
+ if(!head||!tail.slice(1).trim()||/[?？]/.test(tail.split(/[②❷➁㊁⑵]/)[0])&&!/[?？]/.test(head))return
+ if(!/\n\s*$/.test(q.slice(0,i))&&!/[？?：:]\s*(?:[pPＰｐ]\s*\d+)?\s*$/.test(head)&&!/[②❷➁㊁⑵]/.test(tail))return
+ return [head,tail]
+}
+function repairStudy(groups){
+ for(const item of groups[3]){
+ if(item[3])continue
+ const parts=splitPoints(item[0])
+ if(parts){item[0]=parts[0];item[3]=parts[1]}
+ }
+ for(const item of groups[5]){
+ for(const k of [0,3])if(item[k]?.includes('【嵌入对象需核对】')){
+ item[k]=item[k].replaceAll('【嵌入对象需核对】',' ')
+ item[4]=true
+ }
+ }
+}
+function glyph(code,font=''){
+ if(code>=0xf000&&code<0xf100)code-=0xf000
+ if(/symbol/i.test(font)&&code<256){
+ if(code>=65&&code<=90)return 'ΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ'[code-65]
+ if(code>=97&&code<=122)return 'αβχδεφγηιϕκλμνοπθρστυϖωξψζ'[code-97]
+ const v={34:'∀',36:'∃',39:'∋',42:'∗',45:'−',64:'≅',74:'ϑ',92:'∴',94:'⊥',126:'∼',163:'≤',165:'∞',171:'↔',172:'←',173:'↑',174:'→',175:'↓',176:'°',177:'±',179:'≥',180:'×',181:'∝',182:'∂',185:'≠',187:'≈',188:'…',196:'⊗',197:'⊕',198:'∅',199:'∩',200:'∪',206:'∈',207:'∉',210:'®',214:'√',215:'⋅',216:'¬',219:'⇔',222:'⇒',229:'∑',242:'∫'}[code]
+ if(v)return v
+ if(code>126)return ''
+ }
+ if(/wingdings/i.test(font))return ({252:'✓',251:'✗',254:'☑'})[code]||''
+ return code>=32&&code<=65535?String.fromCharCode(code):''
+}
+// Read text and line records from old Word equation previews, never execute OLE.
+function vectorPreview(bytes){
+ try{
+ const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.length)
+ const u=i=>d.getUint16(i,true),s=i=>d.getInt16(i,true),l=i=>d.getUint32(i,true),n=i=>d.getInt32(i,true)
+ const emf=l(0)===1&&l(40)===0x464d4520
+ let p=emf?0:(l(0)===0x9ac6cdd7?22:0)
+ if(!emf){if(u(p+2)!==9)return '';p+=18}
+ let fonts=[],font,shapes=[],height=0,left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity,last,align=0
+ function bounds(x,y){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y)}
+ function line(x,y){
+ if(last){bounds(...last);bounds(x,y);shapes.push('<path d="M'+last.join(' ')+'L'+x+' '+y+'" stroke="black" stroke-width="'+Math.max(1,height*.042)+'"/>')}
+ last=[x,y]
+ }
+ function textRun(x,y,j,len,wide){
+ if(!font||len>2048||j+len*(wide?2:1)>end)throw Error()
+ let text=''
+ for(let k=0;k<len;k++){
+ const c=wide?u(j+2*k):bytes[j+k]
+ const ch=glyph(c,font.name)
+ if(!ch)throw Error()
+ text+=ch
+ }
+ const h=font.h||16,w=Math.max(h*.32,text.length*h*.55)
+ if(!(align&24))y+=h*.82
+ else if((align&24)===8)y-=h*.18
+ if((align&6)===6)x-=w/2
+ else if(align&2)x-=w
+ bounds(x,y-h*.86);bounds(x+w,y+h*.22);height=Math.max(height,h)
+ shapes.push('<text x="'+x+'" y="'+y+'" font-size="'+h+'" font-style="'+(font.italic?'italic':'normal')+'">'+esc(text)+'</text>')
+ }
+ let end
+ for(let count=0;p+6<=bytes.length&&count<5000;p=end,count++){
+ let op=emf?l(p):u(p+4),a=p+(emf?8:6)
+ end=p+(emf?l(p+4):l(p)*2)
+ if(end<a||end>bytes.length)throw Error()
+ if(emf){
+ if(op===14)break
+ if(op===82&&l(a)<4096)fonts[l(a)]={h:Math.abs(n(a+4)),italic:bytes[a+24],name:new TextDecoder('utf-16le').decode(bytes.slice(a+32,a+96)).split('\0')[0]}
+ if(op===37&&fonts[l(a)])font=fonts[l(a)]
+ if(op===22)align=l(a)
+ if(op===83||op===84){if(l(p+52)&16)return '';textRun(n(p+36),n(p+40),p+l(p+48),l(p+44),op===84)}
+ if(op===27)last=[n(a),n(a+4)]
+ if(op===54)line(n(a),n(a+4))
+ }else{
+ if(!op)break
+ if([0x2fa,0x2fb,0x2fc,0x1f9,0x142,0x6ff].includes(op)){
+ let k=fonts.indexOf(null);if(k<0)k=fonts.length
+ fonts[k]=op===0x2fb?{h:Math.abs(s(a)),italic:bytes[a+10],name:new TextDecoder().decode(bytes.slice(a+18,end)).split('\0')[0]}:false
+ }
+ if(op===0x1f0&&u(a)<fonts.length)fonts[u(a)]=null
+ if(op===0x12d&&fonts[u(a)])font=fonts[u(a)]
+ if(op===0x12e)align=u(a)
+ if(op===0xa32)textRun(s(a+2),s(a),a+8+((u(a+6)&6)?8:0),u(a+4),false)
+ if(op===0x521)textRun(s(end-2),s(end-4),a+2,u(a),false)
+ if(op===0x214)last=[s(a+2),s(a)]
+ if(op===0x213)line(s(a+2),s(a))
+ }
+ }
+ if(!height||shapes.length>1500)return ''
+ const w=right-left+height*.22,h=bottom-top+height*.1
+ if(w/h>100||h/height>30)return ''
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[left-height*.06,top-height*.05,w,h].join(' ')+'" font-family="Times New Roman,serif">'+shapes.join('')+'</svg>'
+ return '<img class="formula" style="width:'+Math.min(65,w/height).toFixed(2)+'em" alt="原文公式" src="data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg)))+'">'
+ }catch{return ''}
+}
+
 async function parseFile(file){
  if(file.size>32*1024*1024)throw Error('文件超过 32 MB，请分开导入。')
  const buf=await file.arrayBuffer(),ext=file.name.split('.').pop().toLowerCase(),res=parseBank(),{ingest,blocks}=res
@@ -494,9 +600,10 @@ async function parseFile(file){
  }else{
  const doc=await read('word/document.xml'),media=new Map()
  if(f.has('word/_rels/document.xml.rels'))for(const rel of all(await read('word/_rels/document.xml.rels'),'Relationship')){
- const path='word/'+rel.getAttribute('Target')
- if(!f.has(path)||!/^word\/media\/.*\.(png|gif|jpe?g|webp)$/i.test(path))continue
+ const path=rel.getAttribute('Target').replace(/^\/?(?:word\/|\.\/)?/,'word/')
+ if(!f.has(path)||!/^word\/media\/.*\.(png|gif|jpe?g|webp|wmf|emf)$/i.test(path))continue
  const b=await f.get(path)();let str=''
+ if(/\.[ew]mf$/i.test(path)){media.set(rel.getAttribute('Id'),vectorPreview(b));continue}
  for(let i=0;i<b.length;i+=8192)str+=String.fromCharCode(...b.subarray(i,i+8192))
  media.set(rel.getAttribute('Id'),'<img alt="题目插图" src="data:image/'+path.split('.').pop().toLowerCase().replace(/^jpg$/,'jpeg')+';base64,'+btoa(str)+'">')
  }
@@ -519,18 +626,39 @@ async function parseFile(file){
  for(const eq of all(doc,'oMath')){
  let content
  try{content=equation(eq)}catch{}
- if(!content){content='【公式需核对】';res.notes.add('Word 公式无法可靠还原，已标出位置，请核对原文。')}
+ if(!content){content=' ';res.notes.add('部分 Word 公式无法还原，原文可能不完整。')}
  all(eq,'r').forEach((r,i)=>maths.set(r,i?'':content))
  }
  const para=(p,color=false)=>all(p,'r').map(r=>{
  if(maths.has(r))return maths.get(r)
  let val=''
  for(const x of r.children){
- if(['object','sym','pict'].includes(x.localName)){let msg=x.localName==='sym'?'符号 '+(attr(x,'char')||'未知'):'嵌入对象';val+='【'+esc(msg)+'需核对】';res.notes.add('有符号或嵌入对象无法显示，请核对标注位置。')}
+ if(['object','pict','drawing','sym'].includes(x.localName)){
+ let part=''
+ if(x.localName==='sym')part=esc(glyph(parseInt(attr(x,'char'),16),attr(x,'font')))
+ else {
+ const pictures=[...all(x,'imagedata'),...all(x,'blip')]
+ for(const picture of pictures){
+ const id=attr(picture,'embed')||attr(picture,'id')||attr(picture,'relid')
+ let img=media.get(id)
+ if(!img)continue
+ const shape=all(x,'shape').find(z=>z.contains(picture))
+ const size=shape&&attr(shape,'style')?.match(/(?:^|;)\s*width:\s*([\d.]+)pt/i)
+ if(size&&Number(size[1])>0)img=img.replace('<img ','<img width="'+Math.min(1600,Math.round(Number(size[1])*1.45))+'" ')
+ part=img;break
+ }
+ if(!part){
+ const alt=all(x,'shape').map(z=>attr(z,'alt')).find(t=>t&&!/^(?:Picture|Object|图片|对象)\s*\d*$/i.test(t))
+ if(alt)part=esc(alt)
+ }
+ }
+ if(!part)res.notes.add('部分公式或符号没有可读取的预览，原文可能不完整。可在 Word 中将公式转成图片后重新导入。')
+ val+=part||' '
+ }
  if(x.localName==='t')val+=esc(x.textContent)
  if(x.localName==='br')val+='\n'
  if(x.localName==='tab')val+=' '
- if(x.localName==='drawing')for(let b of all(x,'blip'))val+=media.get(attr(b,'embed'))||'【图片无法识别】'
+
  }
  if(color===true&&/^\s+$/.test(val)&&all(r,'u').some(x=>attr(x,'val')!=='none'))val='____'
  else if(color===true&&!all(r,'color').some(z=>/^(FF0000|C00000)$/i.test(attr(z,'val')))&&(inserted.has(r)||all(r,'u').some(x=>attr(x,'val')!=='none')))val=val.replace(/[^\n]+/g,'\uE102$&\uE103')
