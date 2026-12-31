@@ -118,7 +118,7 @@ article:has(.booklink) .hero{height:82px}
 .types button{height:46px}
 .booklink{height:48px}
 }
-.formula{vertical-align:middle;max-width:100%;height:auto}.dark .formula{filter:invert(1)}
+.study .answer img:not(.formula){display:block;width:100%;background:white;margin:6px auto}.formula{vertical-align:middle;max-width:100%;height:auto}.dark .formula{filter:invert(1)}
 </style><input hidden id="file" type="file" accept=".docx,.txt,.csv,.xlsx"><div id="warn" hidden>当前浏览器无法保存答题进度。</div><main><article id="app"></article></main><script>
 const title=`<h1><span class="wordmark">期末周我们完了</span><svg aria-hidden="true" class="floorpet" viewBox="0 0 88 48" stroke="#191822" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="#fffef9">
 <ellipse cx="43" cy="40" rx="39" ry="3" fill="#817d92" stroke="none" opacity=".25"/>
@@ -399,6 +399,10 @@ function parseBank(){
  return
  }
  if(['主观','简答','问答','论述','计算','解答'].includes(kind)){
+ if(!a&&kind==='计算'){
+ const parts=splitSolutionImages(q)
+ if(parts)[q,a]=parts
+ }
  if(!a){let rr=raw.split('\n'),idx=rr.findIndex((l,i)=>i&&red(l));if(idx>0){a=plain(rr.slice(idx).join('\n'));q=plain(rr.slice(0,idx).join('\n'))}}
  if(q)groups[kind==='计算'?5:3].push([q,[],true,a]);if(!a)notes.add('部分题目没有可识别的参考答案。');return
  }
@@ -480,6 +484,13 @@ function splitPoints(q){
  if(!/\n\s*$/.test(q.slice(0,i))&&!/[？?：:]\s*(?:[pPＰｐ]\s*\d+)?\s*$/.test(head)&&!/[②❷➁㊁⑵]/.test(tail))return
  return [head,tail]
 }
+function splitSolutionImages(q){
+ const found=/\n\s*(?=<img (?:alt="题目插图" )?src="data:image\/(?:png|jpeg|webp|gif);base64,)/i.exec(q)
+ if(!found)return
+ const head=q.slice(0,found.index).trim(),tail=q.slice(found.index).trim()
+ if(!head||!/^(?:<img [^>]+>\s*)+$/.test(tail)||/如图|见图|下图|图示|图中|根据图|如下|[：:]$/.test(head))return
+ return [head,tail]
+}
 function repairStudy(groups){
  for(const item of groups[3]){
  if(item[3])continue
@@ -487,6 +498,10 @@ function repairStudy(groups){
  if(parts){item[0]=parts[0];item[3]=parts[1]}
  }
  for(const item of groups[5]){
+ if(!item[3]){
+ const parts=splitSolutionImages(item[0])
+ if(parts){item[0]=parts[0];item[3]=parts[1]}
+ }
  for(const k of [0,3])if(item[k]?.includes('【嵌入对象需核对】')){
  item[k]=item[k].replaceAll('【嵌入对象需核对】',' ')
  item[4]=true
@@ -502,6 +517,8 @@ function glyph(code,font=''){
  if(v)return v
  if(code>126)return ''
  }
+ if(/wingdings 2/i.test(font)&&code===80)return '✓'
+ if(/webdings/i.test(font)&&code===121)return '⦵'
  if(/wingdings/i.test(font))return ({252:'✓',251:'✗',254:'☑'})[code]||''
  return code>=32&&code<=65535?String.fromCharCode(code):''
 }
@@ -519,22 +536,40 @@ function vectorPreview(bytes){
  if(last){bounds(...last);bounds(x,y);shapes.push('<path d="M'+last.join(' ')+'L'+x+' '+y+'" stroke="black" stroke-width="'+Math.max(1,height*.042)+'"/>')}
  last=[x,y]
  }
- function textRun(x,y,j,len,wide){
+ function textRun(x,y,j,len,wide,dx=0){
+ if(align&1&&last)[x,y]=last
  if(!font||len>2048||j+len*(wide?2:1)>end)throw Error()
  let text=''
- for(let k=0;k<len;k++){
+ const dbcs=!wide&&({128:'shift_jis',134:'gbk',136:'big5',129:'euc-kr'})[font.charset]
+ if(dbcs)text=new TextDecoder(dbcs,{fatal:true}).decode(bytes.subarray(j,j+len))
+ else for(let k=0;k<len;k++){
  const c=wide?u(j+2*k):bytes[j+k]
  const ch=glyph(c,font.name)
  if(!ch)throw Error()
  text+=ch
  }
- const h=font.h||16,w=Math.max(h*.32,text.length*h*.55)
+ const h=font.h||16,w=Math.max(h*.8,text.length*h*.64)
  if(!(align&24))y+=h*.82
  else if((align&24)===8)y-=h*.18
  if((align&6)===6)x-=w/2
  else if(align&2)x-=w
- bounds(x,y-h*.86);bounds(x+w,y+h*.22);height=Math.max(height,h)
- shapes.push('<text x="'+x+'" y="'+y+'" font-size="'+h+'" font-style="'+(font.italic?'italic':'normal')+'">'+esc(text)+'</text>')
+ let pos=x
+ if(dx&&len===text.length&&len>0&&dx+len*2<=end){
+ const offsets=[]
+ let cursor=x
+ for(let c=0;c<len;c++){
+ offsets.push(cursor)
+ bounds(cursor,y-h*.88);bounds(cursor+h*.78,y+h*.22)
+ cursor+=s(dx+2*c)
+ }
+ pos=offsets.join(' ')
+ if(align&1)last=[cursor,y]
+ }else{
+ bounds(x,y-h*.86);bounds(x+w,y+h*.22)
+ if(align&1)last=[x+w,y]
+ }
+ height=Math.max(height,h)
+ shapes.push('<text x="'+pos+'" y="'+y+'" font-size="'+h+'" font-style="'+(font.italic?'italic':'normal')+'">'+esc(text)+'</text>')
  }
  let end
  for(let count=0;p+6<=bytes.length&&count<5000;p=end,count++){
@@ -543,7 +578,7 @@ function vectorPreview(bytes){
  if(end<a||end>bytes.length)throw Error()
  if(emf){
  if(op===14)break
- if(op===82&&l(a)<4096)fonts[l(a)]={h:Math.abs(n(a+4)),italic:bytes[a+24],name:new TextDecoder('utf-16le').decode(bytes.slice(a+32,a+96)).split('\0')[0]}
+ if(op===82&&l(a)<4096)fonts[l(a)]={h:Math.abs(n(a+4)),italic:bytes[a+24],charset:bytes[a+27],name:new TextDecoder('utf-16le').decode(bytes.slice(a+32,a+96)).split('\0')[0]}
  if(op===37&&fonts[l(a)])font=fonts[l(a)]
  if(op===22)align=l(a)
  if(op===83||op===84){if(l(p+52)&16)return '';textRun(n(p+36),n(p+40),p+l(p+48),l(p+44),op===84)}
@@ -553,12 +588,15 @@ function vectorPreview(bytes){
  if(!op)break
  if([0x2fa,0x2fb,0x2fc,0x1f9,0x142,0x6ff].includes(op)){
  let k=fonts.indexOf(null);if(k<0)k=fonts.length
- fonts[k]=op===0x2fb?{h:Math.abs(s(a)),italic:bytes[a+10],name:new TextDecoder().decode(bytes.slice(a+18,end)).split('\0')[0]}:false
+ fonts[k]=op===0x2fb?{h:Math.abs(s(a)),italic:bytes[a+10],charset:bytes[a+13],name:new TextDecoder().decode(bytes.slice(a+18,end)).split('\0')[0]}:false
  }
  if(op===0x1f0&&u(a)<fonts.length)fonts[u(a)]=null
  if(op===0x12d&&fonts[u(a)])font=fonts[u(a)]
  if(op===0x12e)align=u(a)
- if(op===0xa32)textRun(s(a+2),s(a),a+8+((u(a+6)&6)?8:0),u(a+4),false)
+ if(op===0xa32){
+ const start=a+8+((u(a+6)&6)?8:0),len=u(a+4)
+ textRun(s(a+2),s(a),start,len,false,start+len+(len%2))
+ }
  if(op===0x521)textRun(s(end-2),s(end-4),a+2,u(a),false)
  if(op===0x214)last=[s(a+2),s(a)]
  if(op===0x213)line(s(a+2),s(a))
@@ -644,7 +682,7 @@ async function parseFile(file){
  if(!img)continue
  const shape=all(x,'shape').find(z=>z.contains(picture))
  const size=shape&&attr(shape,'style')?.match(/(?:^|;)\s*width:\s*([\d.]+)pt/i)
- if(size&&Number(size[1])>0)img=img.replace('<img ','<img width="'+Math.min(1600,Math.round(Number(size[1])*1.45))+'" ')
+ if(size&&!img.includes('class="formula"')&&Number(size[1])>0)img=img.replace('<img ','<img width="'+Math.min(1600,Math.round(Number(size[1])*1.45))+'" ')
  part=img;break
  }
  if(!part){
