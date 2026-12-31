@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>题目周我们完了</title>
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>期末周我们完了</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(155deg,#e5efff,transparent 55%),#f4f7fc;color:#152540;font:16px/1.55 system-ui,sans-serif;min-height:100vh;--blue:#185af4;--muted:#61718c;--card:white;--line:#dce4ef;--tint:#edf4ff}
 main{max-width:640px;margin:auto;padding:32px 18px}article{background:var(--card);padding:28px;border-radius:26px;box-shadow:0 12px 45px #224e9510}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:26px}h1,h2,p{margin:0}h1{font-size:27px;letter-spacing:-1px}h2{font-size:18px;margin:26px 0 12px}small,.sub{color:var(--muted);font-size:14px}button,select{font:inherit;color:inherit;border:1.5px solid var(--line);border-radius:15px;cursor:pointer;padding:14px;background:var(--card);touch-action:manipulation}button:active{transform:scale(.985)}button:disabled{opacity:.4;cursor:default}button{font-weight:600}button small{display:block;font-weight:400;margin-top:4px}.plain{background:transparent;border:none;padding:5px;color:var(--muted)}.on{background:var(--tint);border-color:var(--blue);color:var(--blue)}.cta{background:#1459f5;color:white;border:0;min-height:54px}.wide,select{width:100%}.grow{flex:1}.line{height:7px;border-radius:8px;background:var(--line);overflow:hidden;margin:14px 0}.line div{background:var(--blue);height:100%;border-radius:8px}.tag{background:var(--tint);color:var(--blue);font-size:14px;padding:4px 10px;border-radius:8px;font-weight:600}.q{font-size:20px;font-weight:650;margin:25px 0 20px}.q,.opt,.answer{white-space:pre-line;overflow-wrap:anywhere}img{max-width:100%;vertical-align:middle;height:auto}.opt{width:100%;text-align:left;display:flex;align-items:center;gap:12px;margin:11px 0;font-weight:450;font-size:17px}.letter{border-radius:50%;background:var(--tint);min-width:32px;text-align:center;line-height:32px;font-weight:650}.good{color:#08784b;background:#e6fbf0;border-color:#56cb94}.bad{color:#bc2736;background:#fff0f1;border-color:#ff959f}.opt:is(.bad,.good) .letter{background:#ffffffaa}.answer{padding:15px;border-radius:14px;margin-top:20px}.center{text-align:center;margin:20px 0}footer{position:sticky;bottom:0;padding:16px 0 max(12px,env(safe-area-inset-bottom));background:var(--card)}input{width:19px;height:19px;accent-color:var(--blue)}.mark{display:inline-block;width:28px;height:19px;background:#155aff;transform:skewY(-12deg);border-radius:4px;box-shadow:0 4px var(--card),0 8px #81acff;margin:0 14px 5px 0}.space{margin:22px 0}.big{font-size:42px;font-weight:700;color:var(--blue)}
@@ -55,8 +55,55 @@ footer{position:static;flex:none;gap:10px;padding:8px 0 0}footer button{min-heig
  .sheet>.q{margin:4px 0 10px}
  article:has(.sheet) footer{padding-top:8px}
 }
+h1{display:flex;align-items:center;white-space:nowrap}
+.floorpet{width:clamp(45px,15vw,68px);height:35px;margin-left:7px;overflow:visible}
+@media(max-width:355px){h1{font-size:18px}.floorpet{width:41px;margin-left:4px}}
+.petrow{gap:5px;position:relative;min-height:32px}
+.petrow .tag{padding:4px 7px;font-size:12px}
+.buddy{position:relative;flex:none;width:54px;height:42px;min-height:0;margin:-6px 0;padding:0;border:0;background:none;z-index:2;overflow:visible;-webkit-tap-highlight-color:transparent}
+.buddy svg{display:block;width:100%;height:100%;overflow:visible}
+.buddy .body,.floorpet .body,.eyes{transform-box:fill-box;transform-origin:center bottom}
+.eyes{transform-origin:center}
+.buddy output:not(:empty){position:absolute;top:100%;right:-18px;white-space:nowrap;font:600 12px/1.6 system-ui;color:#222;background:#ffefaa;border:1.5px solid #24222a;border-radius:11px;padding:4px 10px;box-shadow:1px 2px #24222a;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+.floorpet .body{animation:doze 3s ease-in-out infinite}
+.buddy .body{animation:drift 3.6s ease-in-out infinite}
+.buddy .eyes{animation:blink 4s infinite}
+.buddy.yay .body{animation:whee .48s ease-in-out 2,drift 3s 1s infinite}
+.buddy.oops .body{animation:flop .8s ease-out both}
+.buddy.pat .body{animation:whee .45s ease-in-out 2,drift 3s 1s infinite}
+@keyframes doze{50%{transform:scaleY(.91) scaleX(1.035)}}
+@keyframes drift{25%{transform:translate(-3px,-3px) rotate(-5deg)}75%{transform:translate(3px,-1px) rotate(5deg)}}
+@keyframes blink{0%,47%,52%,100%{transform:scaleY(1)}49%,50%{transform:scaleY(.08)}}
+@keyframes whee{15%{transform:scale(1.13,.8)}55%{transform:translateY(-10px) rotate(12deg)}}
+@keyframes flop{35%{transform:scale(1.2,.6)}65%{transform:scale(.95,1)}100%{transform:scale(1.12,.79) rotate(-6deg)}}
+}
 </style><input hidden id="file" type="file" accept=".docx,.txt,.csv,.xlsx"><div id="warn" hidden>当前浏览器无法保存答题进度。</div><main><article id="app"></article></main><script>
-const title='<h1>题目周<span>我们完了</span></h1>'
+const title=`<h1>期末周<span>我们完了</span><svg aria-hidden="true" class="floorpet" viewBox="0 0 88 48" stroke="#191822" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="#fffef9">
+<ellipse cx="43" cy="40" rx="39" ry="3" fill="#817d92" stroke="none" opacity=".25"/>
+<g class="body"><path d="M8 36Q4 34 9 30C11 9 36 7 47 23Q53 30 61 28Q70 28 77 22Q85 21 81 30Q76 40 61 38Q56 43 45 39L23 39Q9 41 8 36Z"/>
+<path d="M10 33Q1 31 4 37Q7 40 16 38M46 32Q32 31 35 38Q38 42 49 38"/>
+<path d="M14 28l6 1m7-1 6-1m-12 6h4" fill="none"/>
+<path d="M13 33h3m14-1h3" stroke="#ffaaa1"/></g>
+<path fill="#ffe252" d="M60 4l4 5 6-1-3 5 2 6-6-2-5 4v-7l-5-4 6-1z"/>
+</svg></h1>`
+function buddy(mood){
+ const face=mood==='yay'?'M20 24q3-7 6 0m9 0q3-7 6 0M27 27q3 8 7 0Z':mood==='oops'?'M20 24l6-3m9 0 6 3M27 29q3-5 7 0':'M23 21v4m15-4v4M28 26q2 4 5 0'
+ return `<button class="buddy ${mood}" aria-label="摸摸小幽灵" onclick="patPet(this)"><svg viewBox="0 0 64 50" fill="#fffef9" stroke="#191822" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+ <ellipse cx="32" cy="45" rx="19" ry="2" fill="#8882ac" opacity=".3" stroke="none"/>
+ <g class="body"><path d="M12 37Q12 8 31 8Q49 7 51 31L56 39Q51 44 44 39Q38 46 31 39Q25 46 19 39Q6 45 12 37Z"/>
+ <path fill="#ffda46" d="M27 9l-1-7 5 4 4-5 1 6 6-1-4 6Z"/>
+ <path d="${face}" class="eyes" fill="none"/><path d="M17 28h4m19 0h4" stroke="#ffaaa0" stroke-width="3.5"/>
+ <path fill="#fffef9" d="${mood==='yay'?'M15 30Q2 13 5 29Q7 36 14 36M48 29Q59 12 58 27Q57 35 50 35':'M17 31q10-2 6 5m21-5q-9-2-6 5'}"/>
+ ${mood==='oops'?'<path fill="#92dcff" d="M46 24q8 10 0 9-5-1 0-9Z" stroke-width="1.3"/>':''}</g></svg><output aria-live="polite"></output></button>`
+}
+function patPet(el){
+ const phrases=el.classList.contains('oops')?['错题本见！','陪你再刷一遍','没事，我也选错了']:el.classList.contains('yay')?['击个掌！','这题拿下！','给你加颗星 ☆']:['我醒了！','摸鱼被发现了','你答题，我放哨','再摸就睡着了']
+ const out=el.querySelector('output')
+ el.classList.remove('pat');void el.offsetWidth;el.classList.add('pat')
+ out.textContent=phrases[Math.floor(Math.random()*phrases.length)]
+ clearTimeout(el.timer);el.timer=setTimeout(()=>{out.textContent='';el.classList.remove('pat')},1350)
+}
 function ghost(up=false){
 return `<svg aria-hidden="true" class="ghost" viewBox="0 0 164 126" fill="#fffef9" stroke="#17161a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
 <path fill="#ffdf4d" d="M33 10l8 10 12-3-6 11 6 10-13-2-8 9-1-13-11-5 12-5z"/>
@@ -399,7 +446,7 @@ function show(keep=false){
  const length=displayQ.replace(/<[^>]+>/g,'').length
  const stemSize=length<=46?20:length<=80?19:length<=125?18:length<=190?17:16
  const prevScroll=keep?app.querySelector(".sheet")?.scrollTop||0:0
- app.innerHTML=top+`<div class="row"><span class="tag">${rev?'错题 · ':''}${names[s.k]}</span><small>题号 ${i+1}</small><b>${r.pos+1} / ${total}</b></div>${bar(n,total)}
+ app.innerHTML=top+`<div class="row petrow"><span class="tag">${rev?'错题 · ':''}${names[s.k]}</span><small>题号 ${i+1}</small>${buddy(answered?(p===a?'yay':'oops'):'idle')}<b>${r.pos+1} / ${total}</b></div>${bar(n,total)}
  <div class="sheet"><div class="q" style="--stem:${stemSize}px">${displayQ}</div>
  ${s.k===3?response(r,i,o,a,p,order):'<div class="choices">'+response(r,i,o,a,p,order)+'</div>'}</div>
  <footer><button class="grow" ${r.pos?'':'disabled'} onclick="move(-1)">← 上一题</button><button class="grow cta" ${answered?'':'disabled'} onclick="move(1)">${r.pos===total-1?'查看结果':'下一题 →'}</button></footer>`
