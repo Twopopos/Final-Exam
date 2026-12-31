@@ -119,6 +119,12 @@ article:has(.booklink) .hero{height:82px}
 .booklink{height:48px}
 }
 .study .answer img:not(.formula){display:block;width:100%;background:white;margin:6px auto}.formula{vertical-align:middle;max-width:100%;height:auto}.dark .formula{filter:invert(1)}
+.summaryline{font-weight:650;font-size:14px;margin:16px 0 10px;color:var(--blue)}
+.reviewitem{display:block;margin:9px 0;text-align:left;white-space:normal;overflow-wrap:anywhere;font-weight:500}
+.editform textarea{min-height:88px;font-size:16px;margin:6px 0 0}.editform label{display:block;margin-top:14px}.editform label[hidden]{display:none}
+.editform #ea{min-height:120px}.editform #etype{background:var(--card);color:inherit;border:1px solid var(--line);padding:10px;border-radius:10px;font-size:16px}
+.editform .plain{color:var(--blue)}.editform .bad{color:#dc4554}.editform .cta{margin:10px 0}.editform .q{white-space:pre-wrap}
+.study img,.mist img{cursor:zoom-in}.zoom{background:var(--card);color:inherit;border:0;border-radius:16px;max-width:96vw;max-height:90dvh;padding:10px}.zoom img{display:block;width:88vw;max-width:none}.zoom::backdrop{background:#0009}
 </style><input hidden id="file" type="file" accept=".docx,.txt,.csv,.xlsx"><div id="warn" hidden>当前浏览器无法保存答题进度。</div><main><article id="app"></article></main><script>
 const title=`<h1><span class="wordmark">期末周我们完了</span><svg aria-hidden="true" class="floorpet" viewBox="0 0 88 48" stroke="#191822" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="#fffef9">
 <ellipse cx="43" cy="40" rx="39" ry="3" fill="#817d92" stroke="none" opacity=".25"/>
@@ -198,7 +204,7 @@ function landing(){
  <button class="cta wide" onclick="openFile()">＋ 选择本地文件</button><small>DOCX · XLSX · CSV · TXT</small></section>
  <p class="center sub">文件只在本机解析，题库和进度保存在当前浏览器。</p>`+help
 }
-const help=`<details><summary>题库格式与判分规则</summary><p>Word 或 TXT 每题用数字编号，选项按 A.、B. 分行。答案可写「答案：A」「答案：AC」「答案：正确」。Word 也支持红字选项和题干括号里的答案。红黑判断题请使用「判断题」章节标题。</p><p>主观题和简答题归为一类。章节标题写「主观题」或「简答题」，每题单独编号，参考答案用「答：」或「参考答案：」开头，多行要点可用（1）（2）。</p><p>填空题用连续下划线标出空位，例如「水的化学式为____，氧气为____」，另起一行写「答案：H2O；O2」。按原答案逐空比对，首次判断计分。计算题单列「计算题」章节，题目下写「解：」和完整步骤，可另起一行写「最终答案：」。多步解答用（1）（2）编号。</p><p>Excel / CSV 表头为题目、A、B、C、D、答案，可增加题型列。多选须全部选对，简答对照答案自行评分。请核对原文颜色和预览，保留原始文件。</p></details>`
+const help=`<details><summary>题库格式与判分规则</summary><p>Word 或 TXT 每题用数字编号，选项按 A.、B. 分行。答案可写「答案：A」「答案：AC」「答案：正确」。Word 也支持红字选项和题干括号里的答案。红黑判断题请使用「判断题」章节标题。</p><p>主观题和简答题归为一类。章节标题写「主观题」或「简答题」，每题单独编号，参考答案用「答：」或「参考答案：」开头，多行要点可用（1）（2）。</p><p>填空题可直接标出带下划线的答案，也可以用连续下划线标出空位，例如「水的化学式为____，氧气为____」，另起一行写「答案：H2O；O2」。按原答案逐空比对，首次判断计分。计算题单列「计算题」章节，题目下写「解：」和完整步骤，可另起一行写「最终答案：」。多步解答用（1）（2）编号。</p><p>Excel / CSV 表头为题目、A、B、C、D、答案，可增加题型列。多选须全部选对，简答对照答案自行评分。请核对原文颜色和预览，保留原始文件。</p></details>`
 const picker=document.querySelector('#file')
 function openFile(){picker.value='';picker.click()}
 function backHome(){pending=null;course?home():landing()}
@@ -206,16 +212,164 @@ picker.onchange=async()=>{
  let file=picker.files[0];if(!file)return
  app.innerHTML='<p class="center">正在本机读取题库…</p>'
  try{
- const {groups,errors,notes}=await parseFile(file),count=groups.flat().length
- pending={groups,id:crypto.randomUUID(),name:file.name.replace(/\.[^.]+$/,'')}
+ const {groups,loose,notes,errors}=await parseFile(file);if(errors.length>loose.length)notes.add('个别表格缺少题目或答案列，请检查表头。')
+ pending={groups,loose,notes:[...notes],id:crypto.randomUUID(),name:file.name.replace(/\.[^.]+$/,'')}
+ importView()
+ }catch(e){app.innerHTML='<p>读取失败。'+esc(e.message)+'</p>'+help+'<button class="cta wide space" onclick="backHome()">返回题库</button>'}
+}
+function importView(){
+ const {groups,notes}=pending,count=groups.flat().length
+ app.scrollTop=0
  app.innerHTML=`<header><button class="plain" onclick="backHome()">‹ 返回</button><b>核对导入</b><span></span></header>
  <label>课程名称<input id="title" class="wide" maxlength="80" value="${esc(pending.name)}"></label>
  <div class="grid space">${names.map((n,i)=>'<div class="grow center tag">'+n+' · '+groups[i].length+' 题</div>').join('')}</div>
- <p class="sub">${[...notes].join(' ')}</p>${errors.length?`<details open><summary>有 ${errors.length} 条内容未识别，已跳过</summary><p>${errors.slice(0,8).map(esc).join('<br>')}</p></details>`:''}
- ${count?groups.map((g,k)=>g.length?`<details><summary>预览${names[k]}首题</summary><div class="q">${g[0][0].replaceAll('◊','____')}</div>${g[0][1].map((v,j)=>'<p>'+abc[j]+'　'+v+'</p>').join('')}<p>答案　${k===4?esc(g[0][3].join(' / ')):k>=3?g[0][3]||'自评':k===2?g[0][2]:k?g[0][1][g[0][2]]:abc[g[0][2]]}</p></details>`:'').join(''):'<p>没有识别到带答案的题目，请核对文件格式。</p>'+help}
+ <p class="sub">${notes.map(esc).join(' ')}</p>${reviewSummary(pending)}
+ ${count?groups.map((g,k)=>g.length?`<details><summary>预览${names[k]}首题</summary><div class="q">${g[0][0].replaceAll('◊','____')}</div>${g[0][1].map((v,j)=>'<p>'+abc[j]+'　'+v+'</p>').join('')}<p>答案　${k===4?esc(g[0][3].join(' / ')):k>=3?g[0][3]||'自评':k===2?g[0][2]:k?g[0][1][g[0][2]]:abc[g[0][2]]}</p></details>`:'').join(''):'<p>请先在核对页面补充题干与答案。</p>'+help}
  <button class="cta wide space" ${count?'':'disabled'} onclick="commitBook(this)">确认导入 ${count} 题</button><button class="plain wide" onclick="openFile()">重新选择文件</button>`
- }catch(e){app.innerHTML='<p>读取失败。'+esc(e.message)+'</p>'+help+'<button class="cta wide space" onclick="backHome()">返回题库</button>'}
 }
+// Import review and local corrections. Pending edits never write to IndexedDB.
+let reviewMode='issues',reviewPage=0,editing
+function reviewRows(b){
+ const rows=(b.loose||[]).map((x,i)=>({k:-1,i,raw:x.raw,reason:x.reason}))
+ b.groups.forEach((g,k)=>g.forEach((v,i)=>rows.push({k,i,raw:v[0],reason:v[5]?.reason})))
+ return rows
+}
+function reviewSummary(b){
+ const rows=reviewRows(b),loose=b.loose?.length||0,uncertain=rows.filter(x=>x.k>=0&&x.reason).length
+ return `<div class="summaryline">已识别 ${rows.length-loose-uncertain}　建议核对 ${uncertain}　未识别 ${loose}</div>
+ <button class="wide" onclick="openReview()">核对与编辑题目　›</button><p class="sub">未识别的原文随题库保存在本机，不参与练习。标为建议核对的题目可直接练习。</p>`
+}
+function openReview(mode,page=0){
+ if(pending&&app.querySelector('#title'))pending.name=app.querySelector('#title').value
+ const b=pending||course,rows=reviewRows(b)
+ reviewMode=mode||(rows.some(r=>r.reason)?'issues':'all')
+ const list=rows.filter(r=>reviewMode==='all'||r.reason)
+ reviewPage=Math.max(0,Math.min(page,Math.ceil(list.length/15)-1))
+ const first=reviewPage*15
+ app.innerHTML=`<header><button class="plain" onclick="pending?importView():manage()">‹ 返回</button><b>核对与编辑</b><span></span></header>
+ <div class="tabs">${['issues','all'].map((v,i)=>'<button class="'+(v===reviewMode?'on':'')+'" onclick="openReview(this.value)" value="'+v+'">'+(i?'全部题目':'待核对')+' '+(i?rows.length:rows.filter(r=>r.reason).length)+'</button>').join('')}</div>
+ ${list.slice(first,first+15).map(r=>`<button class="reviewitem wide" onclick="editQuestion(${r.k},${r.i})"><small>${r.k<0?'未识别':names[r.k]+' '+(r.i+1)} · ${esc(r.reason||'已识别')}</small>${esc(unhtml(r.raw.replace(/<img[^>]*>/g,'〔图〕').replace(/<[^>]+>/g,'').replaceAll('◊','____')).slice(0,72))}</button>`).join('')||'<p class="center">没有待核对的题目</p>'}
+ ${list.length>15?`<div class="row space"><button onclick="openReview(reviewMode,reviewPage-1)" ${first?'':'disabled'}>上一页</button>${reviewPage+1} / ${Math.ceil(list.length/15)}<button onclick="openReview(reviewMode,reviewPage+1)" ${first+15<list.length?'':'disabled'}>下一页</button></div>`:''}`
+ app.scrollTop=0
+}
+function editQuestion(k,i,practice=false){
+ const b=pending||course,v=b.groups[k]?.[i],info=v?v[5]:b.loose[i],type=v?k:Math.max(0,names.indexOf(canonicalKind(info.kind||'')+'题'))
+ editing={k,i,practice,assets:[]}
+ function decode(t){
+ return unhtml(t.replace(/<img [^>]*>|<(sub|sup)>[^<]*<\/\1>/g,x=>'〔原件'+editing.assets.push(x)+'〕'))
+ }
+ const q=decode(v?v[0].replaceAll('◊','____'):info.raw),o=v&&[0,2].includes(k)?v[1].map(decode).join('\n'):''
+ const a=!v?'':k===0?abc[v[2]]:k===1?v[1][v[2]]:k===2?v[2]:k===4?v[3].join('\n'):decode(v[3]||'')
+ app.innerHTML=`<div class="editform"><header><button class="plain" onclick="closeEditor()">‹ 取消</button><b>核对题目</b><span></span></header>
+ ${info?'<p class="sub">'+esc(info.reason)+'</p><details><summary>查看原文</summary><div class="q">'+info.raw+'</div></details>':''}
+ <select class="wide" id="etype" aria-label="题型" onchange="syncEdit()">${names.map((n,j)=>'<option value="'+j+'" '+(type===j?'selected':'')+'>'+n+'</option>').join('')}</select>
+ <label>题干<textarea id="eq">${esc(q)}</textarea></label>
+ <button class="plain" onclick="splitAtCursor()">将光标后的文字移到答案</button>
+ <button class="plain" id="gapbtn" onclick="makeGap()">把选中文字设为空位</button>
+ <label id="olabel">选项 · 每行一个，不填字母编号<textarea id="eo">${esc(o)}</textarea></label>
+ <label>正确答案<small id="tip"></small><textarea id="ea">${esc(a)}</textarea></label>
+ ${editing.assets.length?'<details><summary>查看原件编号</summary>'+editing.assets.map((t,j)=>'<p>〔原件'+(j+1)+'〕 '+t+'</p>').join('')+'</details>':''}
+ <button class="wide cta" onclick="applyEdit(this)">保存修改</button>
+ ${practice?'<button class="wide plain" onclick="applyEdit(this,false,true)">标记识别问题，稍后处理</button>':''}
+ <button class="wide plain bad" onclick="applyEdit(this,true)">删除这道题</button></div>`
+ app.scrollTop=0;syncEdit()
+}
+const field=id=>app.querySelector('#'+id)
+function syncEdit(){
+ const k=+field('etype').value
+ field('olabel').hidden=![0,2].includes(k)
+ field('gapbtn').hidden=k!==4
+ field('tip').textContent=['填一个字母，如 B','填正确或错误','填多个字母，如 AC','可填写多行','每空一行，题干用 ____ 标注','可填写完整解答'][k]
+}
+function splitAtCursor(){
+ let q=field('eq'),a=field('ea'),n=q.selectionStart
+ if(!n||n===q.value.length)return alert('请先在题干中点一下答案开头。')
+ a.value=(q.value.slice(n).trim()+'\n'+a.value).trim();q.value=q.value.slice(0,n).trim()
+}
+function makeGap(){
+ let q=field('eq'),a=field('ea'),l=q.selectionStart,r=q.selectionEnd
+ if(l===r)return alert('请先选中题干里的答案。')
+ let keys=a.value?a.value.split('\n'):[]
+ keys.splice((q.value.slice(0,l).match(/_{2,}/g)||[]).length,0,q.value.slice(l,r).trim())
+ a.value=keys.join('\n');q.setRangeText('____',l,r,'end')
+}
+function editedValue(k,q,o,a,assets){
+ const encode=t=>esc(t).replace(/〔原件(\d+)〕/g,(token,n)=>assets[n-1]||token)
+ q=encode(q.trim());a=a.trim()
+ if(!q||!a)throw Error('题干和答案都要填写。')
+ if(k===4){
+ const keys=a.split('\n').map(v=>v.trim())
+ q=q.replace(/[_＿]{2,}/g,'◊')
+ if(q.split('◊').length-1!==keys.length||keys.some(x=>!x||/〔原件/.test(x)))throw Error('空位数和答案行数需要一致，每空填写一行纯文字。')
+ return [q,[],true,keys]
+ }
+ if(k>=3)return [q,[],true,encode(a)]
+ if(k===1){
+ if(!/^(正确|错误|对|错|√|×|T|F)$/i.test(a))throw Error('判断题请填正确或错误。')
+ return [q,['正确','错误'],/^(正确|对|√|T)$/i.test(a)?0:1]
+ }
+ let opts=o.split('\n').map(x=>encode(x.trim())).filter(Boolean)
+ let key=[...new Set(a.toUpperCase().replace(/[、,，\s]/g,''))].sort().join('')
+ if(opts.length<2||opts.length>8||!key||[...key].some(x=>!opts[abc.indexOf(x)])||(k===0?key.length!==1:key.length<2))throw Error('请核对选项和答案字母，单选填一个，多选至少两个。')
+ return [q,opts,k===0?abc.indexOf(key):key]
+}
+function closeEditor(){
+ if(editing?.busy)return
+ if(editing.practice)show(true);else openReview(reviewMode,reviewPage)
+}
+function remapProgress(state,k,i,remove){
+ const map=bag=>Object.fromEntries(Object.entries(bag||{}).filter(([j])=>+j!==i).map(([j,v])=>[remove&&+j>i?+j-1:j,v]))
+ state.w[k]=map(state.w[k])
+ for(const mode of ['r','w']){
+ const key=k+mode,r=state.r[key]
+ if(!r)continue
+ const pos=r.ids.indexOf(i)
+ for(const m of ['p','draft','marks','open','orders'])if(r[m])r[m]=map(r[m])
+ if(remove||mode==='w'){
+ if(pos>=0)r.ids.splice(pos,1)
+ if(remove)r.ids=r.ids.map(j=>j>i?j-1:j)
+ if(pos>=0&&pos<r.pos)r.pos--
+ if(!r.ids.length)delete state.r[key]
+ }else r.pos=Math.min(r.pos,r.ids.length-1)
+ }
+}
+async function applyEdit(btn,del=false,flag=false){
+ if(editing.busy)return
+ const {k,i,practice,assets}=editing,b=pending||course,to=+field('etype').value
+ if(del&&!confirm('删除此题和它的作答记录？'))return
+ try{
+ const value=del||flag?null:editedValue(to,field('eq').value,field('eo').value,field('ea').value,assets)
+ const next={...b,groups:b.groups.map(g=>g.slice()),loose:[...(b.loose||[])]}
+ let state=pending?null:structuredClone(s)
+ if(flag){
+ const v=next.groups[k][i].slice()
+ v[5]={reason:'手动标记的识别问题',raw:v[5]?.raw||v[0]};next.groups[k][i]=v
+ }else{
+ if(k<0)next.loose.splice(i,1)
+ else{
+ const remove=del||k!==to
+ if(remove)next.groups[k].splice(i,1)
+ else next.groups[k][i]=value
+ if(state&&(remove||JSON.stringify(b.groups[k][i].slice(0,value.length))!==JSON.stringify(value)))remapProgress(state,k,i,remove)
+ }
+ if(!del&&k!==to){
+ const j=next.groups[to].push(value)-1
+ const round=state?.r[to+'r']
+ if(round)round.ids.push(j)
+ }
+ }
+ if(pending){pending=next;return openReview(reviewMode,reviewPage)}
+ if(!next.groups.some(g=>g.length))return alert('至少保留一道可练习的题目。')
+ editing.busy=true;btn.disabled=true
+ await txn('put',next)
+ Object.assign(course,next);bank=course.groups;s=state
+ if(!bank[s.k].length)s.k=bank.findIndex(g=>g.length)
+ save()
+ if(practice){if(!del&&k===to&&get())show();else{rev=false;home()}}
+ else openReview(reviewMode,reviewPage)
+ }catch(e){editing.busy=false;btn.disabled=false;alert(e.message||'保存失败，请检查浏览器存储空间。')}
+}
+
 async function commitBook(btn){
  let title=document.querySelector('#title').value.trim()
  if(!title)return alert('请填写课程名称')
@@ -377,46 +531,137 @@ function installSwipe(){
  panel.addEventListener('touchcancel',()=>{x=null;panel.style.transform='none'})
 }
 
+// Structural rules are shared by plain text, DOCX paragraphs and spreadsheet rows.
+function canonicalKind(k){
+ return k.trim().replace(/题$/,'').replace('项选择','选').replace(/^(是非|正误)$/,'判断').replace(/^(单项|单选选择)$/,'单选').replace(/^(多项|多选选择)$/,'多选').replace(/^(主观|问答|论述|解答|简述|名词解释)$/,'简答').replace(/^(运算|求解)$/,'计算')
+}
+function normalizeBlock(raw){
+ return raw.replace(/[Ａ-Ｈａ-ｈ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248).toUpperCase())
+ .replace(/[Ⓐ-Ⓗⓐ-ⓗ]/g,c=>abc[c.charCodeAt(0)-(c<'ⓐ'?9398:9424)]+'.')
+ .replace(/^([\uE100\uE102]*)(?:第\s*(\d+)\s*题\s*[.、:：]?|[（(](\d+)[）)])/,(m,b,a,c)=>b+(a||c)+'.')
+}
+function inferBlank(raw,q){
+ // A Word answer may be spread across several styled runs, including sub/superscripts.
+ let t=raw.replace(/^\s*\d+[、.．)）]\s*/,'').replace(/\uE102/g,'\uE100').replace(/\uE103/g,'\uE101')
+ .replace(/(<(?:sub|sup)>)\uE100/g,'\uE100$1').replace(/\uE101(<\/(?:sub|sup)>)/g,'$1\uE101')
+ .replace(/\uE101\uE100/g,'')
+ let keys=[]
+ function slot(v){
+ const key=unhtml(v.replace(/<\/?(?:sub|sup)>/g,'')).replace(/^[\s＿_]+|[\s＿_]+$/g,'')
+ if(!key)return ''
+ const suffix=key.match(/[。，；]$/)?.[0]||''
+ keys.push(suffix?key.slice(0,-1):key)
+ return '◊'+suffix
+ }
+ let stem=t.replace(/[＿_]*\uE100([^\uE101]*)\uE101[＿_]*/g,(_,v)=>slot(v))
+ if(!keys.length)stem=q.replace(/[＿_]+([^＿_\n]+?)[＿_]+/g,(_,v)=>slot(v))
+ if(!keys.length)stem=q.replace(/（([^（）\n]{1,90})）|\(([^()\n]{1,90})\)/g,(_,a,b)=>slot(a||b))
+ if(!keys.length||!stem.replace(/[◊\s。，]/g,'')||keys.some(v=>!v||v.includes('<img'))||stem.includes('___')||keys.length!==stem.split('◊').length-1)return null
+ return [stem.trim(),[],true,keys]
+}
+function proseParts(q){
+ const lines=q.split('\n')
+ let j=lines.findIndex((v,i)=>i>0&&/^(?:[（(]1[）)]|第一[、，：:是])/.test(v))
+ if(j>0&&/[?？]/.test(lines.slice(j).join('')))return
+ if(j<0&&lines.length>1&&/[？?]\s*(?:[Pp]\s*\d+)?$/.test(lines[0])&&!/[？?]/.test(lines.slice(1).join('')))j=1
+ if(j>0)return [lines.slice(0,j).join('\n'),lines.slice(j).join('\n')]
+}
+function prepareSections(input){
+ const head=/^(?:[一二三四五六七八九十\d]+[、.．\s]*)?(单项选择|单选|多项选择|多选|选择|判断|是非|正误|填空|简答|问答|论述|主观|解答|简述|名词解释|计算|运算)题?[：:]?(?:\s*[（(].*)?$/
+ let sections=[{kind:'',lines:[]}]
+ for(let line of input.split(/\r?\n/)){
+ line=line.trim()
+ const t=plain(line),h=t.match(head)
+ if(!t||/^(窗体顶端|窗体底端)$/.test(t))continue
+ if(h){sections.push({kind:canonicalKind(h[1]),lines:[]});continue}
+ if(/^(序章|绪论|[一二三四五六七八九十]|第.{1,4}章.*)$/.test(t))continue
+ sections.at(-1).lines.push(line)
+ }
+ return sections
+}
+
 function parseBank(){
  const groups=[[],[],[],[],[],[]],errors=[],notes=new Set()
- const reject=t=>errors.push(plain(t).replace(/<[^>]*>/g,'').slice(0,60))
+ const loose=[]
+ let reason=''
+ function reject(t){return null}
  function ingest(text,kind=''){
+ const original=plain(text),before=groups.map(g=>g.length)
+ if(!original)return
+ reason=''
+ kind=canonicalKind(kind)
+ parseItem(normalizeBlock(text),kind)
+ const k=groups.findIndex((g,i)=>g.length>before[i])
+ if(k<0){
+ const label=kind==='填空'?'空位和答案无法配对':kind==='判断'?'缺少明确的正误标记':'未找到完整题干、选项或答案'
+ loose.push({raw:original,reason:label,kind});errors.push(original);return
+ }
+ let item=groups[k].at(-1)
+ if(k>=3&&k!==4&&!item[3])reason='未找到参考答案'
+ if(reason)item[5]={reason,raw:original}
+ }
+ function parseItem(text,kind){
  let raw=text.trim(),t=plain(raw).replace(/\u00a0/g,' ').replace(/^\s*\d+\s*[、.．)），,]\s*/,'')
  if(!t)return
- const tag=t.match(/^[【\[(（]?(主观|简答|问答|论述|解答|填空|计算)题[】\]）):：]?\s*/)
+ const tag=t.match(/^[【\[(（]?(单选|多选|判断|主观|简答|问答|论述|解答|填空|计算)题[】\]）):：]?\s*/)
  if(tag){kind=tag[1];t=t.slice(tag[0].length);raw=raw.replace(tag[0],'')}
- kind=kind.replace(/题$/,'')
+ kind=canonicalKind(kind)
  const m=/(?:【?(?:参考|正确|标准)?答案】?\s*[:：]|【(?:参考|正确|标准)?答案】|(?:^|\n)\s*(?:答|解|解答|解题过程|参考解答|解析)\s*[:：]|【(?:解答|解析|参考解答)】|(?:^|\n)(?:正确)?答案(?=\s*[A-H对错√×]))/i.exec(t)
  let q=m?t.slice(0,m.index).trim():t,a=m?t.slice(m.index+m[0].length).trim():''
+ if(!kind&&/(?:^|\n)解[:：]/.test(t))kind='计算'
  if(!kind&&/^(试计算|计算下列|计算[:：]|求解下列)/.test(q))kind='计算'
+ if(!kind&&!a&&/(?:_{2,}[^_\n]+_{2,}|＿{2,}[^＿\n]+＿{2,})/.test(q)&&!/(?:^|\s)A[.、．:：]/.test(q))kind='填空'
  if(!a&&(!kind||['主观','简答','问答','论述','解答'].includes(kind))&&!/\n\s*A[、.．]/.test(q)){
  const parts=splitPoints(q)
- if(parts){[q,a]=parts;kind='简答'}
+ if(parts){[q,a]=parts;kind='简答';reason='按圈号分隔答案'}
+ else if(kind==='简答'||!kind&&/[？?]/.test(q)&&!q.includes('A.')){
+ const pair=proseParts(q)
+ if(pair){[q,a]=pair;kind='简答';reason='按问句或分点推断答案'}
+ }
  }
  if(kind==='填空'||(!kind&&a&&/[_＿]{2,}/.test(q)&&!/^[A-H]$/i.test(a)&&!/(?:^|\s)A[.、．：: ）)]/.test(q))){
+ if(!a){
+ const found=inferBlank(raw,q)
+ if(found){groups[4].push(found);if(!/[\uE100\uE102]/.test(raw))reason='根据括号或下划线推断';else if(found[3].join('').length>plain(raw).length*.65)reason='答案占正文比例较高';return}
+ return reject(t)
+ }
  const item=readBlank(raw.replace(/\uE102/g,'\uE100').replace(/\uE103/g,'\uE101'),q,a)
- if(item)groups[4].push(item);else{reject(t);notes.add('部分填空的空位与答案无法一一对应，已跳过。')}
+ if(item)groups[4].push(item);else{reject(t);notes.add('部分填空的空位与答案无法一一对应，请在待核对中补充。')}
  return
  }
  if(['主观','简答','问答','论述','计算','解答'].includes(kind)){
  if(!a&&kind==='计算'){
  const parts=splitSolutionImages(q)
- if(parts)[q,a]=parts
+ if(parts){[q,a]=parts;reason='末尾独立图片作为解答'}
  }
- if(!a){let rr=raw.split('\n'),idx=rr.findIndex((l,i)=>i&&red(l));if(idx>0){a=plain(rr.slice(idx).join('\n'));q=plain(rr.slice(0,idx).join('\n'))}}
+ if(!a){let rr=raw.split('\n'),idx=rr.findIndex((l,i)=>i&&red(l));if(idx>0){reason='按颜色分隔答案';a=plain(rr.slice(idx).join('\n'));q=plain(rr.slice(0,idx).join('\n'))}}
  if(q)groups[kind==='计算'?5:3].push([q,[],true,a]);if(!a)notes.add('部分题目没有可识别的参考答案。');return
  }
+ if(!a&&(kind==='判断'||!kind&&!/(?:^|\s)A[.、]/.test(q))){
+ const end=q.match(/(?:[（(]\s*(正确|错误|对|错|√|✔|✓|∨|×|✕|✗|✘|T|F|TRUE|FALSE|X)\s*[）)]|([√✔✓∨×✕✗✘])|\s+(正确|错误|对|错|TRUE|FALSE|T|F))[。.]?$/i)
+ if(end){a=end[1]||end[2]||end[3];q=q.slice(0,end.index).trim()}
+ }
+ if(kind==='判断'||!kind&&!/(?:^|\s)A[.、．:：]/.test(q))a=a.replace(/^[✔∨T]$/i,'✓').replace(/^[✘✕XF]$/i,'✗')
  const ans=a.toUpperCase().replace(/[。.]$/,'').trim()
  if(/^(正确|错误|对|错|是|否|√|✓|×|✗|TRUE|FALSE)$/.test(ans)&&q){groups[1].push([q,['正确','错误'],/^(正确|对|是|√|✓|TRUE)$/.test(ans)?0:1]);return}
  if(kind==='判断'&&!a){
  if(!kindRed)return reject(t)
+ reason='根据本节红黑分布推断，请确认正误方向'
  notes.add('判断题按整题红字为正确、黑字为错误识别，请核对。')
  groups[1].push([q.replace(/[(（]\s*[)）]\s*[。.]?$/,''),['正确','错误'],red(raw)?0:1]);return
  }
- let inline=q.match(/[(（]\s*([A-H]{1,8})\s*[)）]/)
- if(inline&&(!a||kind==='单选'||kind==='多选')&&inline.index<q.search(/\n\s*A/)){
+ let inline=q.match(/[(（]\s*([A-H](?:[\s、,，]*[A-H]){0,7})\s*[)）]/)
+ if(inline&&(!a||kind==='单选'||kind==='多选')&&!/^\d/.test(q.slice(inline.index+inline[0].length))&&inline.index<q.search(/(?:^|\s)A[.．、:：)），, \t]|\n\s*[（(]A[）)]/)){
+ if(a&&a.replace(/[、,，\s]/g,'')!==inline[1].replace(/[、,，\s]/g,''))reason='括号与单独答案不一致'
  q=q.replace(inline[0],'（　）');a=a||inline[1]
  }
+ let ticks=''
+ q=q.replace(/(^|\n)\s*([✓✔√☑]?)\s*([A-H])[.．、:：)]\s*([^\n]*)/g,(_,nl,tick,c,v)=>{
+ if(tick||/[✓✔√☑]$/.test(v.trim()))ticks+=c
+ return nl+c+'. '+v.trim().replace(/[✓✔√☑]$/,'').trim()
+ })
+ if(!a&&ticks)a=ticks
+ if(a&&ticks&&ticks!==a.replace(/[、,，\s]/g,''))reason='选项勾选与给定答案不一致'
  let parts=q.split(/(?:^[ \t]*([A-H])(?:[.．、:：)），,]|(?=[ （\t]))|[（(]([A-H])[)）](?!<sub>))/m)
  if(parts.length<7)parts=q.split(/(?:^|\s+)([A-H])[.．、)）]|[（(]([A-H])[)）](?!<sub>)/m)
  if(parts.length<7&&a&&q&&!/^[A-H\s、,，]+$/i.test(a)&&!kind){groups[3].push([q,[],true,a]);return}
@@ -426,7 +671,7 @@ function parseBank(){
  if(opts[abc.indexOf(c)]!==undefined)return reject(t)
  opts[abc.indexOf(c)]=parts[j+2].trim().replace(new RegExp('^'+c+'[.．、]\\s*'),'')
  }
- if(!a)for(let l of raw.split('\n')){let c=plain(l).match(/^([A-H])[.．、:：)），,\s]/);if(c&&red(l))a+=c[1]}
+ if(!a)for(let l of raw.split('\n')){let c=plain(l).match(/^([A-H])[.．、:：)），,\s]/);if(c&&(red(l)||/^[A-H][.、．]\s*[\uE100\uE102]/.test(l)||/^\uE102[A-H]/.test(l))){a+=c[1];reason='按选项格式推断'}}
  let key=[...new Set(a.toUpperCase().replace(/[\s、,，;；.。+]/g,''))].sort().join('')
  if(!parts[0].trim()||opts.length<2||!Array.from(opts).every(Boolean)||!key||[...key].some(x=>!opts[abc.indexOf(x)])||kind==='单选'&&key.length!==1)return reject(t)
  let multi=key.length>1||kind==='多选'
@@ -434,16 +679,24 @@ function parseBank(){
  }
  let kindRed=false
  function blocks(s){
- let lines=s.split(/\r?\n/).map(x=>x.trim()).filter(plain),kind='',buf=[],section=[]
+ for(const block of prepareSections(s)){
+ let {lines,kind}=block,buf=[],section=[]
+ if(!kind&&lines.length===1&&/复习材料|题库$|复习提纲/.test(plain(lines[0]))&&!/[？?]/.test(plain(lines[0])))continue
+ const numbered=lines.some(x=>/^(?:第\s*\d+\s*题|\d+[、.．)）])/.test(plain(x)))
+ const paren=!numbered&&/^[（(]1[）)]/.test(plain(lines[0]||''))&&lines.filter(x=>/^[（(]\d+[）)]/.test(plain(x))).length>=2
  function flush(){if(buf.length){section.push(buf.join('\n'));buf=[]}}
  function finish(){
- flush();kindRed=section.some(red)&&section.some(t=>!red(t))
+ flush();kindRed=section.length>=2&&section.some(red)&&section.some(t=>!red(t))
  for(let item of section)ingest(item,kind)
  section=[]
  }
  for(let line of lines){
- let t=plain(line),h=t.match(/^(?:[一二三四五六七八九十\d]+[、.．\s]*)?(单项选择|单选|多项选择|多选|选择|判断|填空|简答|问答|论述|主观|计算|解答)题[：:]?(?:\s*[（(].*)?$/)
- if(h){finish();kind=h[1].replace('项选择','选');continue}
+ let t=plain(line)
+ if(/^[Ａ-ＨⒶ-Ⓗⓐ-ⓗ０-９]/.test(t)){line=normalizeBlock(line);t=plain(line)}
+ if(/^第\s*\d+\s*题/.test(t)||paren&&/^[（(]\d+[）)]/.test(t)){line=normalizeBlock(line);t=plain(line)}
+ if(!numbered&&!paren&&['填空','判断'].includes(kind)&&!/^【?(?:(?:正确|参考)?答案|答)[】：:]/.test(t))flush()
+ if(!numbered&&!paren&&buf.some(x=>/^B[.、．]/.test(plain(x)))&&!/^(?:[A-H][.、．]|【?(?:正确|参考)?答案|答[:：])/.test(t))flush()
+ if(!numbered&&!paren&&kind==='简答'&&/[？?]\s*(?:[Pp]\s*\d+)?$/.test(t)&&buf.some(x=>/[？?]/.test(x)))flush()
  let typed=t.match(/^(?:\d+[、.．]\s*)?[【\[（(](主观|简答|问答|论述|解答|填空|计算)题[】\]）)]/)
  if(typed){finish();kind=typed[1]}
  if(/^(序章|绪论|[一二三四五六七八九十]|第.{1,4}章.*)$/.test(t))continue
@@ -458,7 +711,8 @@ function parseBank(){
  }
  finish()
  }
- return {groups,errors,ingest,blocks,notes}
+  }
+ return {groups,errors,ingest,blocks,notes,loose}
 }
 function toggle(j){
  const r=get(),i=r.ids[r.pos],v=r.draft[i]||'',c=abc[j]
@@ -480,7 +734,7 @@ function splitPoints(q){
  const i=q.search(/[①❶➀㊀⑴]/)
  if(i<=0)return
  const head=q.slice(0,i).trim(),tail=q.slice(i).trim()
- if(!head||!tail.slice(1).trim()||/[?？]/.test(tail.split(/[②❷➁㊁⑵]/)[0])&&!/[?？]/.test(head))return
+ if(!head||!tail.slice(1).trim()||/[？?]/.test(tail)&&/[②❷➁㊁⑵]/.test(tail)||/[?？]/.test(tail.split(/[②❷➁㊁⑵]/)[0])&&!/[?？]/.test(head))return
  if(!/\n\s*$/.test(q.slice(0,i))&&!/[？?：:]\s*(?:[pPＰｐ]\s*\d+)?\s*$/.test(head)&&!/[②❷➁㊁⑵]/.test(tail))return
  return [head,tail]
 }
@@ -667,7 +921,12 @@ async function parseFile(file){
  if(!content){content=' ';res.notes.add('部分 Word 公式无法还原，原文可能不完整。')}
  all(eq,'r').forEach((r,i)=>maths.set(r,i?'':content))
  }
- const para=(p,color=false)=>all(p,'r').map(r=>{
+ const para=(p,color=false)=>{
+ const runs=all(p,'r')
+ const bold=r=>all(r,'b').some(x=>!['false','0','off'].includes(attr(x,'val')))
+ const styled=r=>inserted.has(r)||all(r,'u').length||all(r,'highlight').length||all(r,'color').some(z=>/^(0000FF|0070C0|FF0000|C00000)$/i.test(attr(z,'val')))
+ const mixed=color===true&&!runs.some(styled)&&runs.some(r=>!bold(r)&&all(r,'t').some(z=>z.textContent.trim()))
+ return runs.map(r=>{
  if(maths.has(r))return maths.get(r)
  let val=''
  for(const x of r.children){
@@ -698,11 +957,18 @@ async function parseFile(file){
  if(x.localName==='tab')val+=' '
 
  }
+ if(color===true&&all(r,'strike').some(x=>!['false','0'].includes(attr(x,'val'))))return ''
  if(color===true&&/^\s+$/.test(val)&&all(r,'u').some(x=>attr(x,'val')!=='none'))val='____'
- else if(color===true&&!all(r,'color').some(z=>/^(FF0000|C00000)$/i.test(attr(z,'val')))&&(inserted.has(r)||all(r,'u').some(x=>attr(x,'val')!=='none')))val=val.replace(/[^\n]+/g,'\uE102$&\uE103')
+ else if(color===true&&!all(r,'color').some(z=>/^(FF0000|C00000)$/i.test(attr(z,'val')))&&(inserted.has(r)||mixed&&bold(r)||all(r,'highlight').some(x=>attr(x,'val')!=='none')||all(r,'color').some(x=>/^(0000FF|0070C0)$/i.test(attr(x,'val')))||all(r,'u').some(x=>attr(x,'val')!=='none')))val=val.replace(/[^\n]+/g,'\uE102$&\uE103')
  else if(color===true&&all(r,'color').some(z=>/^(FF0000|C00000)$/i.test(attr(z,'val'))))val=val.replace(/[^\n]+/g,'\uE100$&\uE101'); const a=all(r,'vertAlign')[0],v=a&&attr(a,'val')
- return v==='superscript'?'<sup>'+val+'</sup>':v==='subscript'?'<sub>'+val+'</sub>':val
+ if(v==='superscript'||v==='subscript'){
+ const tag=v==='superscript'?'sup':'sub'
+ if(/^\uE102/.test(val))return '\uE102<'+tag+'>'+plain(val)+'</'+tag+'>\uE103'
+ return '<'+tag+'>'+val+'</'+tag+'>'
+ }
+ return val
  }).join('')
+ }
  let tables=all(doc,'tbl')
  for(let table of tables){
  const rows=all(table,'tr').map(tr=>all(tr,'tc').map(td=>all(td,'p').map(para).join('\n').trim()))
@@ -792,7 +1058,7 @@ function home(){
  installSwipe();paint();scrollTo(0,0)
 }
 function manage(){
- app.innerHTML=`<header><button class="plain" onclick="home()">‹ 返回</button><b>题库管理</b></header><h2>${esc(course.name)}</h2><p class="space sub">题库和进度只保存在当前浏览器，请保留原文件。</p>${help}<button class="bad wide space" onclick="removeBook()">删除当前题库</button>`
+ app.innerHTML=`<header><button class="plain" onclick="home()">‹ 返回</button><b>题库管理</b></header><h2>${esc(course.name)}</h2><p class="space sub">题库和进度只保存在当前浏览器，请保留原文件。</p>${reviewSummary(course)}${help}<button class="bad wide space" onclick="removeBook()">删除当前题库</button>`
  app.scrollTop=0
 }
 function resetRound(){if(confirm('重新打乱本轮题目？已收录的错题会保留。')){delete s.r[id()];start(rev)}}
@@ -813,9 +1079,22 @@ function pick(j){
  else if(rev)delete s.w[s.k][i]
  show(true)
 }
+app.addEventListener?.('click',event=>{
+ const image=event.target.closest('.study img,.mist img')
+ if(!image||typeof HTMLDialogElement==='undefined')return
+ const dialog=document.createElement('dialog')
+ dialog.className='zoom'
+ const copy=image.cloneNode()
+ copy.removeAttribute('style');copy.removeAttribute('width')
+ dialog.innerHTML='<button class="plain">关闭 ×</button>'
+ dialog.append(copy)
+ dialog.onclick=()=>dialog.close()
+ dialog.onclose=()=>dialog.remove()
+ document.body.append(dialog);dialog.showModal()
+})
 function show(keep=false){
  let r=get(),{n,c,total}=stats(r),i=r.ids[r.pos]
- let top=`<header><button class="plain" onclick="home()">‹ 我的题库</button><b>${esc(course.name)}</b>${theme()}</header>`
+ let top=`<header><button class="plain" onclick="home()">‹ 我的题库</button><b>${esc(course.name)}</b><span class="row">${i===undefined?'':'<button class="plain" aria-label="编辑题目" onclick="editQuestion(s.k,'+i+',true)">•••</button>'}${theme()}</span></header>`
  if(i===undefined){
  app.innerHTML=top+`<div class="finish">${ghost(true)}</div><div class="center"><h2>${rev?'错题重刷':names[s.k]}完成</h2><div class="big">${Object.keys(r.p).length?Math.round(100*c/Object.keys(r.p).length)+'%':'已看完'}</div>答对 ${c} 题 · 答错 ${Object.keys(r.p).length-c} 题 ${total>Object.keys(r.p).length?'· 未评分 '+(total-Object.keys(r.p).length)+' 题':''}</div><button class="wide cta" onclick="move(-1)">回看作答</button><div class="row space"><button class="grow" onclick="home()">返回题库</button><button class="grow" onclick="delete s.r[id()];start(rev)">再刷一轮</button></div>`
  // Keep the completed review available for back navigation until returning home.
